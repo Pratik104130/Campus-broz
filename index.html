@@ -4026,7 +4026,7 @@ opacity: .4;
         </div>
 
         <div class="songs-tabs" id="songs-tabs">
-          <button class="songs-tab active" data-cat="girls"><i class="fa-solid fa-venus"></i> Girls</button>
+          <button class="songs-tab active" data-cat="girls"><i class="fa-solid fa-venus"></i> Girls 🎀</button>
           <button class="songs-tab" data-cat="boys"><i class="fa-solid fa-mars"></i> Boys</button>
           <button class="songs-tab" data-cat="favorites"><i class="fa-solid fa-heart"></i> Favorites</button>
           <button class="songs-tab" data-cat="gifted" id="songs-gifted-tab" style="display:none"><i class="fa-solid fa-gift"></i> Gifted<span class="songs-gifted-badge" id="songs-gifted-badge" style="display:none">0</span></button>
@@ -11722,7 +11722,13 @@ function loadClubProjects(clubId, isOwner) {
 // game voice lobby.
 // ══════════════════════════════════════
 const VOICE_RTC_CONFIG = { iceServers: [
-  { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }
+  { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
+  // BUGFIX: STUN alone can't connect two phones on different networks /
+  // mobile-carrier NATs, so voice never reached the other phone. TURN relay
+  // is the fallback path (same servers the 1:1 calls already use).
+  { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
+  { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
+  { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
 ]};
 const VOICE_SPEAKING_THRESHOLD = 0.02;
 let activeVoiceChat = null; // the live voice session for whichever room is currently open
@@ -11781,8 +11787,33 @@ function destroyVoiceBar() {
   activeVoiceChat = null;
 }
 
+// BUGFIX: old offer/answer/candidate docs from a previous session made the
+// receiver answer a dead offer. Wipe everything involving me before joining.
+async function voiceClearMySignals(vc) {
+  try {
+    const snap = await vc.roomRef.collection('voiceSignals').get();
+    for (const d of snap.docs) {
+      if (!d.id.includes(vc.myUid)) continue;
+      for (const sub of ['candidatesInitiator', 'candidatesReceiver']) {
+        try {
+          const cs = await d.ref.collection(sub).get();
+          await Promise.all(cs.docs.map(c => c.ref.delete().catch(() => {})));
+        } catch (e) {}
+      }
+      await d.ref.delete().catch(() => {});
+    }
+  } catch (e) { /* best effort */ }
+}
+
 async function voiceJoinMic(vc) {
-  if (vc.joined) return;
+  if (vc.joined || vc.joining) return;
+  vc.joining = true;
+  // Create/resume the AudioContext synchronously inside the tap so mobile
+  // browsers allow remote audio playback later.
+  try {
+    vc.audioCtx = vc.audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (vc.audioCtx.state === 'suspended') vc.audioCtx.resume().catch(() => {});
+  } catch (e) {}
   let stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: {
@@ -11790,8 +11821,10 @@ async function voiceJoinMic(vc) {
     }});
   } catch (e) {
     if (typeof toast === 'function') toast('Mic access denied — allow microphone permission to talk 🎙️', 'error');
+    vc.joining = false;
     return;
   }
+  await voiceClearMySignals(vc);
   try {
     await vc.roomRef.collection('voice').doc(vc.myUid).set({
       uid: vc.myUid, name: vc.myName, pic: vc.myPic || '', muted: false,
@@ -11808,8 +11841,10 @@ async function voiceJoinMic(vc) {
       ? "Couldn't join voice chat — permission denied by server rules"
       : "Couldn't join voice chat — check your connection and try again";
     if (typeof toast === 'function') toast(reason, 'error');
+    vc.joining = false;
     return;
   }
+  vc.joining = false;
   vc.localStream = stream;
   vc.joined = true;
   vc.muted = false;
@@ -11832,9 +11867,7 @@ function voiceLeaveMic(vc) {
     // Best-effort cleanup of signaling docs I was party to (their candidate
     // subcollections are left behind — harmless clutter, not worth a Cloud
     // Function just to sweep them for a game room).
-    vc.roomRef.collection('voiceSignals').get().then(snap => {
-      snap.docs.forEach(d => { if (d.id.includes(vc.myUid)) d.ref.delete().catch(()=>{}); });
-    }).catch(()=>{});
+    voiceClearMySignals(vc);
   }
   vc.joined = false;
   voiceRenderBar(vc);
@@ -11908,12 +11941,25 @@ async function voiceConnectPeer(vc, otherUid) {
   if (vc.peers[otherUid] || otherUid === vc.myUid) return;
   const roles = voicePairRoles(vc.myUid, otherUid);
   const pc = new RTCPeerConnection(VOICE_RTC_CONFIG);
-  const peer = { pc, audioEl: null, analyser: null, dataArr: null, speaking: false, unsubSignal: null, unsubCand: null };
+  const peer = { pc, audioEl: null, analyser: null, dataArr: null, speaking: false, unsubSignal: null, unsubCand: null,
+                 pendingCands: [], busy: false };
   vc.peers[otherUid] = peer;
+  // BUGFIX: ICE candidates that arrive before the remote description is set
+  // used to be silently dropped (addIceCandidate threw) -> no audio path.
+  const flushCands = async () => {
+    const list = peer.pendingCands.splice(0);
+    for (const c of list) { try { await pc.addIceCandidate(new RTCIceCandidate(c)); } catch (e) {} }
+  };
+  pc.onconnectionstatechange = () => {
+    if (pc.connectionState === 'failed' && typeof toast === 'function') {
+      toast('Voice connection failed with a player — tap Leave Mic, then Join Voice again', 'error');
+    }
+  };
 
   if (vc.localStream) vc.localStream.getTracks().forEach(t => pc.addTrack(t, vc.localStream));
 
   pc.ontrack = (ev) => {
+    if (peer.audioEl) { peer.audioEl.srcObject = ev.streams[0]; peer.audioEl.play().catch(() => {}); return; }
     const audioEl = document.createElement('audio');
     audioEl.autoplay = true;
     audioEl.playsInline = true;
@@ -11926,7 +11972,11 @@ async function voiceConnectPeer(vc, otherUid) {
     // for elements created async (after ICE/signaling), since it isn't tied
     // to a direct tap. Explicitly call play(), and if blocked, retry it the
     // next time the user taps a mic control (see voiceUnlockPeerAudio).
-    const tryPlay = () => audioEl.play().catch(() => {});
+    const tryPlay = () => audioEl.play().catch(() => {
+      // Autoplay blocked: any next tap anywhere unlocks it.
+      if (typeof toast === 'function') toast('Tap the screen once to hear voice 🔊', 'info');
+      document.addEventListener('pointerdown', voiceUnlockPeerAudio, { once: true });
+    });
     tryPlay();
     audioEl.dataset.voiceNeedsUnlock = '1';
     audioEl.addEventListener('playing', () => { delete audioEl.dataset.voiceNeedsUnlock; });
@@ -11950,28 +12000,39 @@ async function voiceConnectPeer(vc, otherUid) {
 
   peer.unsubCand = theirCandCol.onSnapshot(snap => {
     snap.docChanges().forEach(ch => {
-      if (ch.type === 'added') pc.addIceCandidate(new RTCIceCandidate(ch.doc.data())).catch(()=>{});
+      if (ch.type !== 'added') return;
+      if (pc.remoteDescription) pc.addIceCandidate(new RTCIceCandidate(ch.doc.data())).catch(()=>{});
+      else peer.pendingCands.push(ch.doc.data());
     });
   });
 
   if (roles.amInitiator) {
     peer.unsubSignal = signalRef.onSnapshot(async doc => {
       const data = doc.data();
-      if (data?.answer && pc.signalingState === 'have-local-offer') {
-        await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
+      if (data?.answer && !peer.busy && pc.signalingState === 'have-local-offer') {
+        peer.busy = true;
+        try {
+          await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
+          await flushCands();
+        } catch (e) { console.error('voice: set answer failed', e); }
       }
     });
     const offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
-    await signalRef.set({ offer: { sdp: offer.sdp, type: offer.type } }, { merge: true });
+    // set() without merge replaces the doc, wiping any stale answer.
+    await signalRef.set({ offer: { sdp: offer.sdp, type: offer.type } });
   } else {
     peer.unsubSignal = signalRef.onSnapshot(async doc => {
       const data = doc.data();
-      if (data?.offer && !pc.currentRemoteDescription) {
-        await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
-        const answer = await pc.createAnswer();
-        await pc.setLocalDescription(answer);
-        await signalRef.set({ answer: { sdp: answer.sdp, type: answer.type } }, { merge: true });
+      if (data?.offer && !peer.busy && !pc.currentRemoteDescription) {
+        peer.busy = true;
+        try {
+          await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+          await flushCands();
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          await signalRef.set({ answer: { sdp: answer.sdp, type: answer.type } }, { merge: true });
+        } catch (e) { console.error('voice: answer failed', e); }
       }
     });
   }
@@ -12416,6 +12477,7 @@ function renderLudoLobby(body, clubId, clubData) {
         const inRoom = (r.players||[]).some(p => p.uid === currentUser.uid);
         const specCount = (r.spectators||[]).length;
         const canWatch = !inRoom && (full || r.status === 'playing');
+        const canDelete = r.host === currentUser.uid || (clubData && clubData.createdBy === currentUser.uid) || isCurrentUserAdmin();
         const card = document.createElement('div');
         card.style.cssText = 'display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;background:var(--surface2)';
         card.innerHTML = `
@@ -12426,6 +12488,7 @@ function renderLudoLobby(body, clubId, clubData) {
           </div>
           <div style="display:flex;gap:6px">
             ${canWatch ? `<button class="btn-sm ludo-watch-btn" data-id="${r.id}" title="Watch this game" style="padding:6px 9px">👀</button>` : ''}
+            ${canDelete ? `<button class="btn-sm ludo-delete-btn" data-id="${r.id}" title="Delete room" style="padding:6px 9px;color:#ff4444;border-color:#ff444055">🗑️</button>` : ''}
             <button class="btn-sm ludo-join-btn" data-id="${r.id}" ${full && !inRoom ? 'disabled' : ''} style="${full && !inRoom ? 'opacity:.5' : ''}">
               ${inRoom ? 'Resume' : full ? 'Full' : 'Join'}
             </button>
@@ -12435,10 +12498,32 @@ function renderLudoLobby(body, clubId, clubData) {
       listEl.querySelectorAll('.ludo-join-btn').forEach(btn => {
         btn.addEventListener('click', () => { if (!btn.disabled) { ludoAudioCtx(); joinLudoRoom(clubId, btn.dataset.id, body, clubData); } });
       });
+      listEl.querySelectorAll('.ludo-delete-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => { e.stopPropagation(); deleteLudoRoom(clubId, btn.dataset.id); });
+      });
       listEl.querySelectorAll('.ludo-watch-btn').forEach(btn => {
         btn.addEventListener('click', () => { ludoAudioCtx(); spectateLudoRoom(clubId, btn.dataset.id, body, clubData); });
       });
     }, e => { listEl.innerHTML = `<p style="color:var(--danger);padding:16px">${escHtml(e.message)}</p>`; });
+}
+
+// Delete a Ludo room (host, club owner or app admin). Also clears its voice docs.
+async function deleteLudoRoom(clubId, roomId) {
+  if (!confirm('Delete this room for everyone?')) return;
+  const roomRef = db.collection('clubs').doc(clubId).collection('ludoRooms').doc(roomId);
+  try {
+    for (const sub of ['voice', 'voiceSignals']) {
+      try {
+        const snap = await roomRef.collection(sub).get();
+        await Promise.all(snap.docs.map(d => d.ref.delete().catch(() => {})));
+      } catch (e) {}
+    }
+    await roomRef.delete();
+    if (typeof toast === 'function') toast('Room deleted 🗑️', 'info');
+  } catch (e) {
+    console.error('deleteLudoRoom failed', e);
+    if (typeof toast === 'function') toast("Couldn't delete room — " + (e.code === 'permission-denied' ? 'permission denied by server rules' : 'try again'), 'error');
+  }
 }
 
 async function createLudoRoom(clubId, body, clubData) {
@@ -12616,8 +12701,18 @@ function renderLudoWaitingRoom(room, roomRef) {
       }).join('')}
     </div>
     ${players.length >= 4 ? '<div style="text-align:center;font-size:12px;color:var(--muted);margin-bottom:10px">Room is full 🎲</div>' : `<div style="text-align:center;font-size:12px;color:var(--muted);margin-bottom:10px">Once 4 players join, no one else can join — they can start their own room.</div>`}
-    ${isHost ? `<button class="btn-primary" id="ludo-start-btn" ${players.length < 2 ? 'disabled' : ''}>${players.length < 2 ? 'Need at least 2 players' : 'Start Game'}</button>` : `<div style="text-align:center;color:var(--muted);font-size:13px">Waiting for host to start…</div>`}
+    ${isHost ? `<button class="btn-primary" id="ludo-start-btn" ${players.length < 2 ? 'disabled' : ''}>${players.length < 2 ? 'Need at least 2 players' : 'Start Game'}</button>
+      <button id="ludo-delete-room-btn" style="margin-top:10px;width:100%;padding:10px;border-radius:10px;border:1px solid #ff444055;background:#ff444018;color:#ff4444;font-weight:600;cursor:pointer">🗑️ Delete Room</button>` : `<div style="text-align:center;color:var(--muted);font-size:13px">Waiting for host to start…</div>`}
   `;
+  const delRoomBtn = document.getElementById('ludo-delete-room-btn');
+  if (delRoomBtn) delRoomBtn.addEventListener('click', () => {
+    if (!confirm('Delete this room for everyone?')) return;
+    stopLudoOfflineWatch();
+    Promise.all(['voice', 'voiceSignals'].map(sub => roomRef.collection(sub).get()
+      .then(sn => Promise.all(sn.docs.map(d => d.ref.delete().catch(() => {})))).catch(() => {})))
+      .then(() => roomRef.delete())
+      .catch(e => { if (typeof toast === 'function') toast("Couldn't delete room", 'error'); });
+  });
   const startBtn = document.getElementById('ludo-start-btn');
   if (startBtn) startBtn.addEventListener('click', async () => {
     ludoAudioCtx();
