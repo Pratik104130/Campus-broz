@@ -742,6 +742,26 @@
     .songs-empty { text-align: center; padding: 50px 20px; color: rgba(255,255,255,0.4); }
     .songs-empty i { font-size: 34px; margin-bottom: 12px; display: block; color: rgba(255,255,255,0.2); }
 
+
+    /* ── Songs: keep playing in other sections (floating mini player) ── */
+    .songs-tabs .songs-bg-btn { width: 40px; height: auto; align-self: stretch; border-radius: 13px; }
+    .songs-bg-btn { width: 38px; height: 38px; border-radius: 50%; flex: none; position: relative; display: flex; align-items: center; justify-content: center;
+      border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.07); color: rgba(255,255,255,.6); font-size: 15px; cursor: pointer; transition: transform .12s, background .2s; }
+    .songs-bg-btn:active { transform: scale(.92); }
+    .songs-bg-btn.on { background: linear-gradient(135deg, var(--accent, #6c63ff), #ff4ecd); color: #fff; border-color: transparent; box-shadow: 0 4px 14px rgba(108,99,255,.45); }
+    .songs-bg-btn.on::after { content: ''; position: absolute; top: 2px; right: 2px; width: 9px; height: 9px; border-radius: 50%; background: #3ddc97; border: 2px solid #1a1530; }
+    .songs-mini-player .smp-min-btn, .songs-mini-player .smp-close-btn { display: none; }
+    .songs-mini-player.smp-floating { left: auto; right: 12px; width: min(350px, calc(100vw - 24px)); z-index: 60; }
+    .songs-mini-player.smp-floating .smp-min-btn, .songs-mini-player.smp-floating .smp-close-btn { display: flex; }
+    .songs-mini-player.smp-floating #smp-prev-btn { display: none; }
+    .songs-mini-player.smp-collapsed { width: 58px; height: 58px; padding: 0; border-radius: 50%; gap: 0; justify-content: center; }
+    .songs-mini-player.smp-collapsed .smp-info, .songs-mini-player.smp-collapsed .smp-skip-btn, .songs-mini-player.smp-collapsed .smp-play-btn,
+    .songs-mini-player.smp-collapsed .smp-progress-track { display: none !important; }
+    .songs-mini-player.smp-collapsed .smp-clickable { flex: none; gap: 0; width: 100%; height: 100%; justify-content: center; align-items: center; }
+    .songs-mini-player.smp-collapsed .smp-cover { width: 50px; height: 50px; border-radius: 50%; animation: smpSpin 7s linear infinite; animation-play-state: paused; }
+    .songs-mini-player.smp-collapsed.smp-playing .smp-cover { animation-play-state: running; }
+    @keyframes smpSpin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .songs-mini-player.smp-collapsed .smp-cover { animation: none; } }
     .songs-mini-player {
       /* Fixed to the viewport (not sticky in normal flow) so it's always
          pinned just above the bottom nav bar, regardless of how tall the
@@ -3684,6 +3704,332 @@ opacity: .4;
        loading them on every single app visit wastes bandwidth for
        low-network users. They're lazy-loaded on demand instead (see
        loadQrLibs() near the QR modal code). -->
+
+  <style id="responsive-v1">
+    /* ═══════════ RESPONSIVE LAYER ═══════════
+       phone  < 600  · tablet 600–1023 · laptop 1024–1439 · wide ≥ 1440 · landscape phones */
+    img, video, canvas, svg { max-width: 100%; }
+    table, pre { max-width: 100%; overflow-x: auto; }
+    .main-content { padding-left: env(safe-area-inset-left, 0); padding-right: env(safe-area-inset-right, 0); }
+    /* comfortable touch targets on phones/tablets */
+    @media (pointer: coarse) {
+      .btn-icon, .btn-sm, .club-tab-btn, .mnav-item { min-height: 40px; }
+      .btn-icon { min-width: 40px; }
+    }
+    /* small phones */
+    @media (max-width: 380px) {
+      .view { padding: 16px 12px !important; }
+      .club-dash-name { font-size: 20px !important; }
+      .club-tab-btn { padding: 8px 12px !important; font-size: 12.5px !important; }
+    }
+    /* phones: edge-to-edge content, no horizontal scroll */
+    @media (max-width: 600px) {
+      .view { max-width: 100% !important; padding-left: 14px; padding-right: 14px; }
+      .modal-overlay { padding: 0; }
+      .notes-grid { grid-template-columns: 1fr !important; }
+      .club-grid { grid-template-columns: 1fr !important; }
+    }
+    /* tablets: sidebar is narrower, content a little wider, 2-column card grids */
+    @media (min-width: 769px) and (max-width: 1099px) {
+      :root { --sidebar-w: 210px; }
+      .view { max-width: 720px; padding: 22px 24px; }
+      .club-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    }
+    /* laptops / desktops: use the space instead of one thin column */
+    @media (min-width: 1100px) {
+      .view { max-width: 760px; }
+      #view-clubs, #view-notes, #view-songs, #view-search, #view-polls { max-width: 1000px; }
+      .club-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+      #view-chats { max-width: 1280px; }
+    }
+    @media (min-width: 1440px) {
+      .view { max-width: 820px; }
+      #view-clubs, #view-notes, #view-songs, #view-search { max-width: 1160px; }
+    }
+    /* club dashboard: phone = full screen, tablet = card, desktop = large card with centred tabs */
+    @media (min-width: 720px) and (max-width: 999px) {
+      #modal-club-dashboard .modal.modal-fullscreen { width: min(94vw, 820px) !important; }
+    }
+    @media (min-width: 1000px) {
+      #modal-club-dashboard .modal.modal-fullscreen { width: min(94vw, 1040px) !important; height: min(94vh, 920px) !important; }
+      #club-tab-bar { flex-wrap: wrap; justify-content: center; overflow-x: visible; }
+    }
+    /* landscape phones: short viewport → compact headers so content gets the height */
+    @media (max-height: 520px) and (orientation: landscape) {
+      .club-dash-header { padding-top: calc(env(safe-area-inset-top, 0px) + 6px) !important; padding-bottom: 4px !important; border-radius: 0 0 16px 16px; }
+      .club-dash-eyebrow, .club-dash-meta { display: none !important; }
+      .club-dash-emoji { font-size: 22px !important; }
+      .club-tab-bar-wrap { margin-top: 6px !important; }
+      .mobile-nav { padding-top: 2px; }
+    }
+    /* ── Carrom: side-by-side layout when there is room (tablet landscape / laptop) ── */
+    .cr-wrap.cr-wide { display: grid; max-width: 1000px; grid-template-columns: auto minmax(240px, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 18px; row-gap: 10px; align-items: start; }
+    .cr-wrap.cr-wide #cr-board-wrap { grid-column: 1; grid-row: 1 / span 4; }
+    .cr-wrap.cr-wide #cr-card-top { grid-column: 2; grid-row: 1; }
+    .cr-wrap.cr-wide #cr-card-bot { grid-column: 2; grid-row: 2; }
+    .cr-wrap.cr-wide .cr-controls { grid-column: 2; grid-row: 3; }
+    @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+  </style>
+
+  <style id="ai2-styles">
+    /* ═══════════ CAMPUSVIBES AI — FULL-SCREEN WORKSPACE ═══════════ */
+    #modal-campus-ai.modal-overlay { padding: 0; background: #080912; backdrop-filter: none; z-index: 900; align-items: stretch; justify-content: stretch; }
+    #modal-campus-ai-inner.ai2 {
+      --ai-bg: #080912; --ai-glass: rgba(255,255,255,.05); --ai-glass2: rgba(255,255,255,.085); --ai-line: rgba(255,255,255,.1);
+      --ai-text: #eeecfa; --ai-mute: #9d9ab8; --ai-acc: #7c6cff; --ai-acc2: #22d3c5; --ai-hl: #ffd166;
+      --ai-ok: #3ddc97; --ai-bad: #ff6b7a;
+      position: relative; width: 100%; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0;
+      border-radius: 0; border: 0; padding: 0; gap: 0; overflow: hidden; background: var(--ai-bg); color: var(--ai-text);
+      display: flex; flex-direction: column; animation: ai2In .3s cubic-bezier(.2,.8,.2,1);
+    }
+    @keyframes ai2In { from { opacity: 0; transform: scale(.985) translateY(10px); } to { opacity: 1; transform: none; } }
+    .ai2-glow { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .ai2-glow::before, .ai2-glow::after { content: ''; position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; filter: blur(90px); opacity: .5; }
+    .ai2-glow::before { top: -34vmax; left: -14vmax; background: radial-gradient(circle, #5b4bff 0%, transparent 65%); animation: ai2Drift 22s ease-in-out infinite alternate; }
+    .ai2-glow::after { bottom: -38vmax; right: -16vmax; background: radial-gradient(circle, #0fb5a6 0%, transparent 65%); opacity: .3; animation: ai2Drift 28s ease-in-out infinite alternate-reverse; }
+    @keyframes ai2Drift { to { transform: translate(6vmax, 4vmax) scale(1.08); } }
+
+    /* ── top bar ── */
+    .ai2-top { position: relative; z-index: 2; display: flex; align-items: center; gap: 14px; padding: max(12px, env(safe-area-inset-top)) 16px 12px;
+      background: linear-gradient(180deg, rgba(8,9,18,.92), rgba(8,9,18,.6)); backdrop-filter: blur(14px); border-bottom: 1px solid var(--ai-line); flex-shrink: 0; }
+    .ai2-brand { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+    .ai2-orb { position: relative; width: 42px; height: 42px; border-radius: 14px; flex: none; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 16px;
+      background: linear-gradient(140deg, #6c5cff, #22d3c5); box-shadow: 0 6px 22px rgba(108,92,255,.5), inset 0 1px 0 rgba(255,255,255,.4); }
+    .ai2-orb::after { content: ''; position: absolute; inset: -4px; border-radius: 18px; border: 1px solid rgba(255,255,255,.14); }
+    @keyframes ai2Spin { to { transform: rotate(360deg); } }
+    .ai2-brand-text { min-width: 0; display: flex; flex-direction: column; }
+    .ai2-brand-text h3 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.01em; color: #fff; }
+    .ai2-brand-text span { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--ai-mute); white-space: nowrap; }
+    .ai2-live { font-style: normal; width: 7px; height: 7px; border-radius: 50%; background: var(--ai-ok); box-shadow: 0 0 0 0 rgba(61,220,151,.6); animation: ai2Pulse 2.4s infinite; flex: none; }
+    @keyframes ai2Pulse { 70% { box-shadow: 0 0 0 7px rgba(61,220,151,0); } 100% { box-shadow: 0 0 0 0 rgba(61,220,151,0); } }
+    .ai2-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--ai-glass); border: 1px solid var(--ai-line); flex: none; }
+    .ai2-tab { display: flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 10px; border: 0; background: transparent; color: var(--ai-mute); font-weight: 700; font-size: 13px; cursor: pointer; transition: background .2s, color .2s; }
+    .ai2-tab:hover { color: #fff; }
+    .ai2-tab.active { background: linear-gradient(135deg, rgba(124,108,255,.95), rgba(98,84,240,.95)); color: #fff; box-shadow: 0 4px 14px rgba(108,92,255,.45); }
+    .ai2-actions { display: flex; gap: 8px; flex: none; }
+    #modal-campus-ai .campus-ai-icon-btn { width: 38px; height: 38px; border-radius: 12px; font-size: 14px; }
+
+    /* ── panes ── */
+    .ai2-main { position: relative; z-index: 1; flex: 1; min-height: 0; display: flex; }
+    .ai2-pane { display: none; flex: 1; min-width: 0; min-height: 0; flex-direction: column; }
+    .ai2-pane.active { display: flex; }
+
+    /* ── chat ── */
+    #modal-campus-ai .ai2-messages { flex: 1; width: 100%; max-width: 860px; margin: 0 auto; padding: 22px 18px 12px; gap: 18px; background: none; overflow-y: auto; scroll-behavior: smooth; }
+    #modal-campus-ai .campus-ai-msg { max-width: 100%; padding: 0; background: none; border: 0; box-shadow: none; border-radius: 0; white-space: normal; font-size: 15px; line-height: 1.65; display: flex; gap: 12px; align-items: flex-start; }
+    #modal-campus-ai .campus-ai-msg-bot { align-self: stretch; color: var(--ai-text); }
+    #modal-campus-ai .campus-ai-msg-user { align-self: flex-end; max-width: 82%; flex-direction: row-reverse; }
+    .ai2-msg-av { width: 32px; height: 32px; border-radius: 11px; flex: none; margin-top: 2px; display: flex; align-items: center; justify-content: center; font-size: 12.5px; color: #fff;
+      background: linear-gradient(140deg, #6c5cff, #22d3c5); box-shadow: 0 4px 14px rgba(108,92,255,.4); }
+    .ai2-msg-col { min-width: 0; flex: 1; }
+    #modal-campus-ai .campus-ai-msg-bot .campus-ai-msg-body { background: var(--ai-glass); border: 1px solid var(--ai-line); border-radius: 4px 18px 18px 18px; padding: 14px 18px; backdrop-filter: blur(8px); }
+    #modal-campus-ai .campus-ai-msg-user .campus-ai-msg-body { background: linear-gradient(135deg, #6c5cff, #8b5cf6); color: #fff; padding: 11px 16px; border-radius: 18px 18px 4px 18px; white-space: pre-wrap; box-shadow: 0 8px 24px rgba(108,92,255,.35); }
+    .ai2-msg-tools { display: flex; gap: 6px; margin: 6px 0 0 4px; opacity: .0; transition: opacity .2s; }
+    .campus-ai-msg-bot:hover .ai2-msg-tools, .campus-ai-msg-bot.msg-touched .ai2-msg-tools, .campus-ai-msg-bot:last-of-type .ai2-msg-tools { opacity: 1; }
+    .ai2-tool { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 99px; border: 1px solid var(--ai-line); background: transparent; color: var(--ai-mute); font-size: 11.5px; font-weight: 600; cursor: pointer; }
+    .ai2-tool:hover { color: #fff; background: var(--ai-glass2); }
+    #modal-campus-ai .campus-ai-msg-del { top: 2px; }
+    #modal-campus-ai .campus-ai-msg-typing { align-self: flex-start; margin-left: 44px; background: var(--ai-glass); border: 1px solid var(--ai-line); }
+    #modal-campus-ai .campus-ai-msg-typing span { background: var(--ai-acc2); }
+
+    /* rendered markdown */
+    .ai2-h { margin: 16px 0 8px; font-weight: 800; letter-spacing: -.01em; color: #fff; line-height: 1.25; }
+    .ai2-h:first-child { margin-top: 0; }
+    .ai2-h1 { font-size: 20px; } .ai2-h2 { font-size: 17px; display: flex; align-items: center; gap: 9px; } .ai2-h3 { font-size: 15px; color: #d8d4ff; }
+    .ai2-h2::before { content: ''; width: 4px; height: 17px; border-radius: 3px; background: linear-gradient(180deg, var(--ai-acc), var(--ai-acc2)); flex: none; }
+    #modal-campus-ai .campus-ai-line { margin: 0 0 10px; color: #e6e3f8; }
+    #modal-campus-ai .campus-ai-line:last-child { margin-bottom: 0; }
+    #modal-campus-ai .campus-ai-bold, .ai2-key { color: #fff; font-weight: 700; padding: 0 3px; margin: 0 -1px; border-radius: 4px;
+      background: linear-gradient(180deg, transparent 58%, rgba(255,209,102,.42) 58%); }
+    .ai2-mark { color: #1a1300; background: var(--ai-hl); padding: 1px 6px; border-radius: 6px; font-weight: 700; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+    .ai2-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .88em; padding: 2px 6px; border-radius: 6px; background: rgba(255,255,255,.1); color: #b5f0ea; }
+    .ai2-pre { margin: 10px 0; padding: 12px 14px; border-radius: 12px; background: #05060d; border: 1px solid var(--ai-line); overflow-x: auto; font-size: 13px; line-height: 1.55; }
+    .ai2-pre code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #cfe9ff; }
+    #modal-campus-ai .campus-ai-msg-bot .campus-ai-list { margin: 6px 0 12px; gap: 8px; }
+    #modal-campus-ai .campus-ai-msg-bot .campus-ai-list li { padding-left: 24px; }
+    #modal-campus-ai .campus-ai-msg-bot ol.campus-ai-list li::before { width: 18px; height: 18px; font-size: 10.5px; background: linear-gradient(135deg, var(--ai-acc), #8b5cf6); }
+    #modal-campus-ai .campus-ai-msg-bot ul.campus-ai-list li::before { top: 9px; left: 4px; background: var(--ai-acc2); box-shadow: 0 0 0 3px rgba(34,211,197,.18); }
+    .ai2-quote { margin: 8px 0; padding: 8px 14px; border-left: 3px solid var(--ai-acc); background: rgba(124,108,255,.1); border-radius: 0 10px 10px 0; color: #d9d6f5; }
+    .ai2-hr { border: 0; height: 1px; background: var(--ai-line); margin: 14px 0; }
+    .ai2-tablewrap { overflow-x: auto; margin: 10px 0; border-radius: 12px; border: 1px solid var(--ai-line); }
+    .ai2-tablewrap table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    .ai2-tablewrap th { background: rgba(124,108,255,.18); text-align: left; color: #fff; }
+    .ai2-tablewrap th, .ai2-tablewrap td { padding: 9px 12px; border-bottom: 1px solid var(--ai-line); }
+    .ai2-tablewrap tr:last-child td { border-bottom: 0; }
+
+    /* callouts: the "highlight the important part" system */
+    .ai2-callout { display: flex; gap: 12px; align-items: flex-start; margin: 12px 0; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--co-line); background: var(--co-bg); position: relative; overflow: hidden; }
+    .ai2-callout::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--co); }
+    .ai2-co-ic { width: 28px; height: 28px; border-radius: 9px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 12.5px; color: var(--co); background: var(--co-ic); }
+    .ai2-co-body { min-width: 0; }
+    .ai2-co-title { font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--co); margin-bottom: 2px; }
+    .ai2-co-text { color: #f1efff; }
+    .ai2-co-imp { --co: #ffd166; --co-bg: rgba(255,209,102,.09); --co-line: rgba(255,209,102,.3); --co-ic: rgba(255,209,102,.16); }
+    .ai2-co-tip { --co: #3ddc97; --co-bg: rgba(61,220,151,.08); --co-line: rgba(61,220,151,.28); --co-ic: rgba(61,220,151,.15); }
+    .ai2-co-warn { --co: #ff6b7a; --co-bg: rgba(255,107,122,.08); --co-line: rgba(255,107,122,.3); --co-ic: rgba(255,107,122,.15); }
+    .ai2-co-note { --co: #5eb6ff; --co-bg: rgba(94,182,255,.08); --co-line: rgba(94,182,255,.28); --co-ic: rgba(94,182,255,.15); }
+    .ai2-co-def { --co: #b79cff; --co-bg: rgba(183,156,255,.09); --co-line: rgba(183,156,255,.3); --co-ic: rgba(183,156,255,.16); }
+
+    /* welcome hero */
+    .ai2-hero { margin: auto; width: 100%; max-width: 720px; text-align: center; padding: 14px 0 6px; animation: ai2In .5s ease both; }
+    .ai2-hero-orb { width: 72px; height: 72px; border-radius: 24px; margin: 0 auto 18px; display: flex; align-items: center; justify-content: center; font-size: 28px; color: #fff;
+      background: linear-gradient(140deg, #6c5cff, #22d3c5); box-shadow: 0 14px 44px rgba(108,92,255,.55), inset 0 1px 0 rgba(255,255,255,.45); }
+    .ai2-hero h2 { margin: 0 0 8px; font-size: clamp(24px, 4.6vw, 36px); font-weight: 800; letter-spacing: -.02em; line-height: 1.15;
+      background: linear-gradient(120deg, #fff 20%, #b9b1ff 55%, #7ff0e4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .ai2-hero p { margin: 0 auto 26px; max-width: 480px; color: var(--ai-mute); font-size: 15px; line-height: 1.55; }
+    .ai2-sugg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; text-align: left; }
+    .ai2-sugg button { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 16px; border: 1px solid var(--ai-line); background: var(--ai-glass); color: var(--ai-text); cursor: pointer; transition: transform .18s, background .18s, border-color .18s; font-family: inherit; }
+    .ai2-sugg button:hover { transform: translateY(-2px); background: var(--ai-glass2); border-color: rgba(124,108,255,.55); }
+    .ai2-sugg .ai2-si { width: 34px; height: 34px; border-radius: 11px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #fff; }
+    .ai2-sugg strong { display: block; font-size: 14px; margin-bottom: 2px; }
+    .ai2-sugg small { color: var(--ai-mute); font-size: 12px; line-height: 1.4; }
+
+    /* composer */
+    .ai2-composer { width: 100%; max-width: 860px; margin: 0 auto; padding: 8px 18px max(14px, env(safe-area-inset-bottom)); flex-shrink: 0; }
+    .ai2-ctx { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 7px 8px 7px 12px; border-radius: 12px; font-size: 12.5px; background: rgba(255,209,102,.1); border: 1px solid rgba(255,209,102,.3); color: #ffe7ae; }
+    .ai2-ctx span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+    .ai2-ctx button { width: 24px; height: 24px; border-radius: 8px; border: 0; background: rgba(255,255,255,.1); color: #fff; cursor: pointer; font-size: 11px; }
+    .ai2-inputwrap { display: flex; align-items: flex-end; gap: 10px; padding: 8px 8px 8px 18px; border-radius: 26px; background: rgba(18,19,34,.92); border: 1px solid var(--ai-line);
+      box-shadow: 0 10px 40px rgba(0,0,0,.4); transition: border-color .2s, box-shadow .2s; backdrop-filter: blur(12px); }
+    .ai2-inputwrap:focus-within { border-color: rgba(124,108,255,.75); box-shadow: 0 10px 40px rgba(0,0,0,.4), 0 0 0 4px rgba(124,108,255,.18); }
+    .ai2-inputwrap textarea { flex: 1; resize: none; border: 0; outline: 0; background: transparent; color: #fff; font: inherit; font-size: 15px; line-height: 1.5; padding: 8px 0; max-height: 150px; min-height: 24px; }
+    .ai2-inputwrap textarea::placeholder { color: #7f7c9a; }
+    #modal-campus-ai .ai2-inputwrap button { width: 42px; height: 42px; border-radius: 50%; flex: none; border: 0; cursor: pointer; color: #fff; font-size: 15px; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #6c5cff, #22d3c5); box-shadow: 0 6px 18px rgba(108,92,255,.5); transition: transform .12s, opacity .15s; }
+    #modal-campus-ai .ai2-inputwrap button:hover { transform: scale(1.07); }
+    #modal-campus-ai .ai2-inputwrap button:disabled { opacity: .4; transform: none; box-shadow: none; }
+    .ai2-foot { text-align: center; font-size: 11px; color: #6f6c8a; margin-top: 8px; }
+
+    /* ── Notes helper ── */
+    .ai2-notes { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(300px, 380px) 1fr; width: 100%; max-width: 1280px; margin: 0 auto; }
+    .ai2-picker { display: flex; flex-direction: column; min-height: 0; padding: 18px 14px 14px 18px; border-right: 1px solid var(--ai-line); }
+    .ai2-picker-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+    .ai2-picker-head h4 { margin: 0; font-size: 15px; font-weight: 800; color: #fff; }
+    .ai2-picker-head span { font-size: 12px; color: var(--ai-mute); }
+    .ai2-search { display: flex; align-items: center; gap: 10px; padding: 0 14px; border-radius: 14px; background: var(--ai-glass); border: 1px solid var(--ai-line); margin-bottom: 12px; }
+    .ai2-search:focus-within { border-color: rgba(124,108,255,.7); }
+    .ai2-search i { color: var(--ai-mute); font-size: 13px; }
+    .ai2-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #fff; font: inherit; font-size: 14px; padding: 12px 0; }
+    .ai2-note-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
+    .ai2-note { display: flex; gap: 12px; align-items: center; text-align: left; width: 100%; padding: 12px; border-radius: 14px; border: 1px solid var(--ai-line); background: var(--ai-glass); color: var(--ai-text); cursor: pointer; transition: border-color .15s, background .15s, transform .15s; font-family: inherit; }
+    .ai2-note:hover { background: var(--ai-glass2); transform: translateX(2px); }
+    .ai2-note.sel { border-color: var(--ai-acc); background: rgba(124,108,255,.16); box-shadow: 0 0 0 3px rgba(124,108,255,.15); }
+    .ai2-note-ic { width: 40px; height: 40px; border-radius: 12px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; letter-spacing: .03em; }
+    .ai2-note-tx { min-width: 0; flex: 1; }
+    .ai2-note-tx b { display: block; font-size: 14px; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ai2-note-tx small { display: block; font-size: 12px; color: var(--ai-mute); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ai2-state { padding: 34px 14px; text-align: center; color: var(--ai-mute); font-size: 14px; }
+    .ai2-skel { height: 66px; border-radius: 14px; background: linear-gradient(90deg, var(--ai-glass) 25%, var(--ai-glass2) 37%, var(--ai-glass) 63%); background-size: 400% 100%; animation: ai2Shim 1.3s infinite; }
+    @keyframes ai2Shim { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+
+    .ai2-work { min-width: 0; min-height: 0; overflow-y: auto; padding: 22px 26px 40px; }
+    .ai2-empty { height: 100%; min-height: 320px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; color: var(--ai-mute); }
+    .ai2-empty .ai2-hero-orb { width: 64px; height: 64px; font-size: 24px; margin-bottom: 8px; opacity: .9; }
+    .ai2-empty h3 { margin: 0; color: #fff; font-size: 20px; }
+    .ai2-empty p { margin: 0; max-width: 360px; line-height: 1.55; font-size: 14px; }
+    .ai2-back { display: none; align-items: center; gap: 8px; margin: 0 0 14px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--ai-line); background: var(--ai-glass); color: var(--ai-text); font-weight: 600; font-size: 13px; cursor: pointer; }
+    .ai2-sel { padding: 18px; border-radius: 20px; background: linear-gradient(135deg, rgba(124,108,255,.18), rgba(34,211,197,.08)); border: 1px solid rgba(124,108,255,.35); }
+    .ai2-sel-top { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .ai2-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 700; background: rgba(255,255,255,.09); color: #dedaf6; }
+    .ai2-sel h3 { margin: 0 0 4px; font-size: 21px; line-height: 1.25; color: #fff; letter-spacing: -.01em; }
+    .ai2-sel p { margin: 0; color: var(--ai-mute); font-size: 13.5px; }
+    .ai2-src { margin-top: 12px; display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #b9f3ea; }
+    .ai2-src.warn { color: #ffd9a0; }
+    .ai2-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+    .ai2-mode { display: flex; gap: 12px; align-items: center; text-align: left; padding: 15px; border-radius: 16px; border: 1px solid var(--ai-line); background: var(--ai-glass); color: #fff; cursor: pointer; transition: transform .15s, border-color .15s, background .15s; font-family: inherit; }
+    .ai2-mode:hover:not(:disabled) { transform: translateY(-2px); border-color: rgba(124,108,255,.7); background: var(--ai-glass2); }
+    .ai2-mode:disabled { opacity: .55; cursor: wait; }
+    .ai2-mode.on { border-color: var(--ai-acc); background: rgba(124,108,255,.2); }
+    .ai2-mode .ai2-mi { width: 40px; height: 40px; border-radius: 13px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #fff; }
+    .ai2-mode b { display: block; font-size: 15px; } .ai2-mode small { color: var(--ai-mute); font-size: 12px; }
+
+    .ai2-loading { padding: 22px; border-radius: 18px; border: 1px dashed rgba(124,108,255,.5); background: rgba(124,108,255,.07); }
+    .ai2-steps { display: flex; align-items: center; gap: 12px; font-weight: 600; color: #e9e6ff; margin-bottom: 14px; }
+    .ai2-spin { width: 20px; height: 20px; border-radius: 50%; border: 3px solid rgba(255,255,255,.18); border-top-color: var(--ai-acc2); animation: ai2Spin .8s linear infinite; flex: none; }
+    .ai2-loading .ai2-skel { height: 14px; margin-bottom: 10px; border-radius: 7px; }
+    .ai2-doc { padding: 20px 22px; border-radius: 20px; background: var(--ai-glass); border: 1px solid var(--ai-line); animation: ai2In .35s ease both; }
+    .ai2-doc-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--ai-line); }
+    .ai2-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 12px; border: 1px solid var(--ai-line); background: var(--ai-glass); color: #fff; font-weight: 700; font-size: 13px; cursor: pointer; font-family: inherit; }
+    .ai2-btn:hover { background: var(--ai-glass2); }
+    .ai2-btn.pri { background: linear-gradient(135deg, #6c5cff, #8b5cf6); border-color: transparent; box-shadow: 0 6px 18px rgba(108,92,255,.4); }
+    .ai2-err { padding: 16px; border-radius: 14px; background: rgba(255,107,122,.1); border: 1px solid rgba(255,107,122,.35); color: #ffc2c9; }
+
+    /* quiz */
+    .ai2-quiz { animation: ai2In .35s ease both; }
+    .ai2-qhead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; font-size: 13px; color: var(--ai-mute); font-weight: 600; }
+    .ai2-qbar { display: flex; gap: 6px; margin-bottom: 18px; }
+    .ai2-qbar i { flex: 1; height: 6px; border-radius: 4px; background: rgba(255,255,255,.1); transition: background .3s; }
+    .ai2-qbar i.done { background: var(--ai-acc); } .ai2-qbar i.ok { background: var(--ai-ok); } .ai2-qbar i.no { background: var(--ai-bad); } .ai2-qbar i.cur { background: rgba(255,255,255,.4); }
+    .ai2-qcard { padding: 22px; border-radius: 22px; background: var(--ai-glass); border: 1px solid var(--ai-line); }
+    .ai2-qtext { margin: 0 0 18px; font-size: 19px; line-height: 1.45; font-weight: 700; color: #fff; letter-spacing: -.01em; }
+    .ai2-opts { display: flex; flex-direction: column; gap: 10px; }
+    .ai2-opt { display: flex; align-items: center; gap: 14px; text-align: left; padding: 13px 14px; border-radius: 14px; border: 1.5px solid var(--ai-line); background: rgba(255,255,255,.03); color: #f0eefc; font-size: 15px; line-height: 1.4; cursor: pointer; transition: border-color .15s, background .15s, transform .12s; font-family: inherit; }
+    .ai2-opt:hover:not(:disabled) { border-color: rgba(124,108,255,.8); background: rgba(124,108,255,.12); transform: translateX(3px); }
+    .ai2-opt .l { width: 28px; height: 28px; border-radius: 9px; flex: none; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; background: rgba(255,255,255,.1); }
+    .ai2-opt.correct { border-color: var(--ai-ok); background: rgba(61,220,151,.14); } .ai2-opt.correct .l { background: var(--ai-ok); color: #052; }
+    .ai2-opt.wrong { border-color: var(--ai-bad); background: rgba(255,107,122,.13); animation: ai2Shake .35s; } .ai2-opt.wrong .l { background: var(--ai-bad); color: #300; }
+    .ai2-opt:disabled { cursor: default; }
+    @keyframes ai2Shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+    .ai2-explain { margin-top: 16px; }
+    .ai2-qnext { display: flex; justify-content: flex-end; margin-top: 16px; }
+    .ai2-result { text-align: center; padding: 26px 20px; border-radius: 22px; background: var(--ai-glass); border: 1px solid var(--ai-line); }
+    .ai2-ring { position: relative; width: 150px; height: 150px; margin: 0 auto 14px; }
+    .ai2-ring svg { transform: rotate(-90deg); }
+    .ai2-ring .bg { stroke: rgba(255,255,255,.1); } .ai2-ring .fg { stroke: url(#ai2grad); stroke-linecap: round; transition: stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1); }
+    .ai2-ring b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 38px; font-weight: 800; color: #fff; }
+    .ai2-result h3 { margin: 0 0 4px; font-size: 22px; color: #fff; } .ai2-result p { margin: 0 0 18px; color: var(--ai-mute); }
+    .ai2-review { margin-top: 20px; text-align: left; display: flex; flex-direction: column; gap: 10px; }
+    .ai2-rv { padding: 12px 14px; border-radius: 14px; border: 1px solid var(--ai-line); background: rgba(255,255,255,.03); font-size: 14px; }
+    .ai2-rv.ok { border-left: 4px solid var(--ai-ok); } .ai2-rv.no { border-left: 4px solid var(--ai-bad); }
+    .ai2-rv b { color: #fff; } .ai2-rv small { display: block; margin-top: 4px; color: var(--ai-mute); }
+
+    /* ── responsive ── */
+    @media (max-width: 900px) {
+      .ai2-notes { grid-template-columns: 1fr; }
+      .ai2-picker { border-right: 0; padding: 14px 14px 10px; }
+      .ai2-notes.has-note .ai2-picker { display: none; }
+      .ai2-notes:not(.has-note) .ai2-work { display: none; }
+      .ai2-back { display: inline-flex; }
+      .ai2-work { padding: 16px 14px 32px; }
+    }
+    @media (max-width: 640px) {
+      .ai2-top { flex-wrap: wrap; gap: 10px; padding-left: 12px; padding-right: 12px; }
+      .ai2-brand { flex: 1 1 60%; }
+      .ai2-actions { order: 2; }
+      .ai2-tabs { order: 3; width: 100%; } .ai2-tab { flex: 1; justify-content: center; }
+      .ai2-sugg { grid-template-columns: 1fr; }
+      .ai2-modes { grid-template-columns: 1fr; }
+      #modal-campus-ai .ai2-messages { padding: 16px 12px 8px; gap: 14px; }
+      .ai2-composer { padding-left: 12px; padding-right: 12px; }
+      .ai2-qtext { font-size: 17px; } .ai2-qcard { padding: 16px; }
+      #modal-campus-ai .campus-ai-msg { font-size: 14.5px; gap: 9px; }
+      #modal-campus-ai .campus-ai-msg-bot .campus-ai-msg-body { padding: 12px 14px; }
+    }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .ai2-top { padding-top: 6px; padding-bottom: 6px; } .ai2-orb { width: 34px; height: 34px; font-size: 13px; }
+      .ai2-hero-orb { display: none; } .ai2-hero { padding-top: 0; } .ai2-hero p { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ai2-glow::before, .ai2-glow::after, .ai2-orb::after, .ai2-live { animation: none; }
+      #modal-campus-ai-inner.ai2, .ai2-hero, .ai2-doc, .ai2-quiz { animation: none; }
+      .ai2-ring .fg { transition: none; }
+    }
+   
+    #modal-campus-ai, #modal-campus-ai *, #modal-campus-ai *::before, #modal-campus-ai *::after { box-sizing: border-box; }
+    .ai2-ctx[hidden] { display: none; }
+    #modal-campus-ai .ai2-inputwrap #campus-ai-input { background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; padding: 8px 0 !important; margin: 0; width: auto; outline: 0; }
+    .ai2-doc .campus-ai-list { list-style: none; margin: 6px 0 12px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+    .ai2-doc .campus-ai-list li { position: relative; padding-left: 26px; color: #e6e3f8; }
+    .ai2-doc ul.campus-ai-list li::before { content: ''; position: absolute; left: 4px; top: .7em; width: 7px; height: 7px; border-radius: 50%; background: var(--ai-acc2); box-shadow: 0 0 0 3px rgba(34,211,197,.18); }
+    .ai2-doc ol.campus-ai-list { counter-reset: aiN; }
+    .ai2-doc ol.campus-ai-list li { counter-increment: aiN; padding-left: 32px; }
+    .ai2-doc ol.campus-ai-list li::before { content: counter(aiN); position: absolute; left: 0; top: .15em; width: 21px; height: 21px; border-radius: 50%; background: linear-gradient(135deg, var(--ai-acc), #8b5cf6); color: #fff; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+    #modal-campus-ai .ai2-messages { display: flex; flex-direction: column; }
+    .ai2-sugg button, .ai2-mode, .ai2-opt, .ai2-note { text-align: left; }
+    .note-ai-btn { display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:9px; border:1px solid rgba(124,108,255,.45);
+      background:linear-gradient(135deg,rgba(124,108,255,.25),rgba(34,211,197,.18)); color:#cfc8ff; cursor:pointer; font-size:12px; transition:transform .12s, background .15s; }
+    .note-ai-btn:hover { transform:scale(1.08); background:linear-gradient(135deg,#6c5cff,#22d3c5); color:#fff; }
+  </style>
 </head>
 <body>
 
@@ -4026,10 +4372,11 @@ opacity: .4;
         </div>
 
         <div class="songs-tabs" id="songs-tabs">
-          <button class="songs-tab active" data-cat="girls"><i class="fa-solid fa-venus"></i> Girls 🎀</button>
+          <button class="songs-tab active" data-cat="girls"><i class="fa-solid fa-venus"></i> Girls</button>
           <button class="songs-tab" data-cat="boys"><i class="fa-solid fa-mars"></i> Boys</button>
           <button class="songs-tab" data-cat="favorites"><i class="fa-solid fa-heart"></i> Favorites</button>
           <button class="songs-tab" data-cat="gifted" id="songs-gifted-tab" style="display:none"><i class="fa-solid fa-gift"></i> Gifted<span class="songs-gifted-badge" id="songs-gifted-badge" style="display:none">0</span></button>
+          <button class="songs-bg-btn on" id="songs-bg-btn" type="button" aria-pressed="true" title="Keep music playing in other sections"><i class="fa-solid fa-headphones-simple"></i></button>
         </div>
 
         <div class="songs-lang-filter" id="songs-lang-filter"></div>
@@ -4056,6 +4403,8 @@ opacity: .4;
         <button class="smp-skip-btn" id="smp-prev-btn" title="Previous"><i class="fa-solid fa-backward-step"></i></button>
         <button class="smp-play-btn" id="smp-play-btn"><i class="fa-solid fa-pause"></i></button>
         <button class="smp-skip-btn" id="smp-next-btn" title="Next"><i class="fa-solid fa-forward-step"></i></button>
+        <button class="smp-skip-btn smp-min-btn" id="smp-min-btn" type="button" title="Minimize"><i class="fa-solid fa-chevron-down"></i></button>
+        <button class="smp-skip-btn smp-close-btn" id="smp-close-btn" type="button" title="Stop and close"><i class="fa-solid fa-xmark"></i></button>
       </div>
     </section>
 
@@ -4275,25 +4624,45 @@ opacity: .4;
 
 <!-- Add Song (admin-only) -->
 <div class="modal-overlay" id="modal-campus-ai">
-  <div class="modal campus-ai-modal" id="modal-campus-ai-inner">
-    <div class="campus-ai-header">
-      <div class="campus-ai-header-avatar"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
-      <div class="campus-ai-header-text">
-        <h3>CampusVibes AI</h3>
-        <span class="campus-ai-header-sub">Ask about songs, posts &amp; more</span>
+  <div class="modal campus-ai-modal ai2" id="modal-campus-ai-inner" role="dialog" aria-label="CampusVibes AI">
+    <div class="ai2-glow" aria-hidden="true"></div>
+    <header class="ai2-top">
+      <div class="ai2-brand">
+        <div class="ai2-orb"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+        <div class="ai2-brand-text"><h3>CampusVibes AI</h3><span><i class="ai2-live"></i>Study buddy · Notes · App help</span></div>
       </div>
-      <button class="campus-ai-icon-btn" id="campus-ai-clear-btn" title="Clear chat"><i class="fa-solid fa-broom"></i></button>
-      <button class="campus-ai-icon-btn modal-close" data-modal="modal-campus-ai" title="Close"><i class="fa-solid fa-xmark"></i></button>
-    </div>
-    <div id="campus-ai-messages" class="campus-ai-messages">
-      <div class="campus-ai-msg campus-ai-msg-bot">
-        Hey! I can answer questions about this app — recently added songs, new posts, who uploaded what, and other CampusVibes stuff. What do you want to know?
+      <nav class="ai2-tabs" role="tablist" aria-label="AI tools">
+        <button class="ai2-tab active" data-pane="chat" role="tab" aria-selected="true"><i class="fa-regular fa-comments"></i><span>Chat</span></button>
+        <button class="ai2-tab" data-pane="notes" role="tab" aria-selected="false"><i class="fa-regular fa-note-sticky"></i><span>Notes Helper</span></button>
+      </nav>
+      <div class="ai2-actions">
+        <button class="campus-ai-icon-btn" id="campus-ai-clear-btn" title="Clear chat" aria-label="Clear chat"><i class="fa-solid fa-broom"></i></button>
+        <button class="campus-ai-icon-btn modal-close" data-modal="modal-campus-ai" title="Close" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
       </div>
-    </div>
-    <div class="campus-ai-inputbar">
-      <input type="text" id="campus-ai-input" placeholder="Ask about songs, posts, uploaders…" autocomplete="off"/>
-      <button type="button" id="campus-ai-send" title="Send"><i class="fa-solid fa-paper-plane"></i></button>
-    </div>
+    </header>
+    <main class="ai2-main">
+      <section class="ai2-pane active" id="ai2-pane-chat">
+        <div id="campus-ai-messages" class="campus-ai-messages ai2-messages"></div>
+        <div class="ai2-composer">
+          <div class="ai2-ctx" id="ai2-ctx" hidden><i class="fa-regular fa-note-sticky"></i><span id="ai2-ctx-title"></span><button type="button" id="ai2-ctx-x" aria-label="Remove note"><i class="fa-solid fa-xmark"></i></button></div>
+          <div class="ai2-inputwrap">
+            <textarea id="campus-ai-input" rows="1" placeholder="Ask about your studies, songs, posts…" autocomplete="off"></textarea>
+            <button type="button" id="campus-ai-send" title="Send" aria-label="Send"><i class="fa-solid fa-arrow-up"></i></button>
+          </div>
+          <div class="ai2-foot">AI can make mistakes. Double-check important facts.</div>
+        </div>
+      </section>
+      <section class="ai2-pane" id="ai2-pane-notes">
+        <div class="ai2-notes" id="ai2-notes">
+          <aside class="ai2-picker">
+            <div class="ai2-picker-head"><h4>Shared notes</h4><span id="ai2-note-count"></span></div>
+            <label class="ai2-search"><i class="fa-solid fa-magnifying-glass"></i><input id="ai2-note-search" type="search" placeholder="Search title, subject or uploader" autocomplete="off"></label>
+            <div class="ai2-note-list" id="ai2-note-list"></div>
+          </aside>
+          <div class="ai2-work" id="ai2-work"></div>
+        </div>
+      </section>
+    </main>
   </div>
 </div>
 
@@ -7032,6 +7401,58 @@ let _songsAudioEl = null;      // the one shared <audio> element
 let _currentSongId = null;     // which song is loaded right now
 let _songsPlayCounted = new Set(); // song ids already counted this session, so resuming/seeking doesn't re-increment
 
+
+// ── Songs keep playing while you use other sections ──
+let _songsBgPlay = localStorage.getItem('songsBgPlay') !== '0';   // default ON; the headphones button in Songs toggles it
+let _smpCollapsed = sessionStorage.getItem('smpCollapsed') === '1';
+
+function smpSyncBgButton() {
+  const b = $('songs-bg-btn'); if (!b) return;
+  b.classList.toggle('on', _songsBgPlay);
+  b.setAttribute('aria-pressed', _songsBgPlay ? 'true' : 'false');
+  b.title = _songsBgPlay ? 'Music keeps playing in other sections (tap to turn off)' : 'Music pauses when you leave Songs (tap to keep playing)';
+}
+
+// One place decides if/how the mini player shows: full bar inside Songs, a floating
+// bar (or a tiny spinning-cover button) in every other section.
+function smpUpdateVisibility(view) {
+  const p = $('songs-mini-player'); if (!p) return;
+  if (p.parentElement !== document.body) document.body.appendChild(p);   // lives outside #view-songs so it survives section changes
+  view = view || (document.querySelector('.view.active')?.id || '').replace('view-', '');
+  const onSongs = view === 'songs';
+  const show = !!_currentSongId && (onSongs || _songsBgPlay);
+  p.style.display = show ? 'flex' : 'none';
+  p.classList.toggle('smp-floating', show && !onSongs);
+  p.classList.toggle('smp-collapsed', show && !onSongs && _smpCollapsed);
+  if (!show) return;
+  const nav = document.querySelector('.mobile-nav');
+  const navH = (nav && getComputedStyle(nav).display !== 'none') ? nav.getBoundingClientRect().height : 0;
+  p.style.bottom = (navH + 10) + 'px';
+  if (onSongs) _smpCollapsed = false;       // coming back to Songs always shows the full bar
+}
+window.addEventListener('resize', () => smpUpdateVisibility());
+
+function smpStopAndHide() {
+  if (_songsAudioEl) { _songsAudioEl.pause(); _songsAudioEl.removeAttribute('src'); try { _songsAudioEl.load(); } catch (e) {} }
+  _currentSongId = null;
+  const p = $('songs-mini-player'); if (p) { p.style.display = 'none'; p.classList.remove('smp-floating', 'smp-collapsed', 'smp-playing'); }
+  if (typeof renderSongsList === 'function') renderSongsList();
+  if (typeof layoutSongsList === 'function') layoutSongsList();
+}
+
+// Lock-screen / notification controls so music is controllable when the app is in the background
+function smpSetMediaSession(song) {
+  if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
+  try {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: song.title || 'Song', artist: song.artist || '', album: 'CampusVibes',
+      artwork: song.imageUrl ? [{ src: song.imageUrl, sizes: '512x512' }] : [] });
+    navigator.mediaSession.setActionHandler('play', () => { _songsAudioEl && _songsAudioEl.play(); updateMiniPlayerPlayIcon(); });
+    navigator.mediaSession.setActionHandler('pause', () => { _songsAudioEl && _songsAudioEl.pause(); updateMiniPlayerPlayIcon(); });
+    navigator.mediaSession.setActionHandler('previoustrack', () => playSongOffset(-1, false));
+    navigator.mediaSession.setActionHandler('nexttrack', () => playSongOffset(1, false));
+  } catch (e) {}
+}
+
 function watchSongsFeed() {
   if (_songsUnsub) return; // already watching
   _songsUnsub = db.collection('songs').onSnapshot(snap => {
@@ -7409,10 +7830,13 @@ function toggleSongPlayback(song) {
   updateFullPlayerInfo(song);
   renderSongsList();
   layoutSongsList(); // mini player just appeared — recompute available list height
+  smpUpdateVisibility();
+  smpSetMediaSession(song);
 }
 
 function updateMiniPlayerPlayIcon() {
   const btn = $('smp-play-btn');
+  if (_songsAudioEl) $('songs-mini-player')?.classList.toggle('smp-playing', !_songsAudioEl.paused);
   if (!btn || !_songsAudioEl) return;
   btn.innerHTML = _songsAudioEl.paused ? '<i class="fa-solid fa-play"></i>' : '<i class="fa-solid fa-pause"></i>';
 }
@@ -7507,7 +7931,20 @@ async function toggleFavoriteSong(songId) {
   });
 
   // Tap cover/title area to open the full "Now Playing" player
-  $('smp-clickable')?.addEventListener('click', () => openFullPlayer());
+  $('smp-clickable')?.addEventListener('click', () => {
+    const p = $('songs-mini-player');
+    if (p && p.classList.contains('smp-collapsed')) { _smpCollapsed = false; smpUpdateVisibility(); return; }
+    openFullPlayer();
+  });
+  $('smp-min-btn')?.addEventListener('click', (e) => { e.stopPropagation(); _smpCollapsed = true; try { sessionStorage.setItem('smpCollapsed', '1'); } catch (er) {} smpUpdateVisibility(); });
+  $('smp-close-btn')?.addEventListener('click', (e) => { e.stopPropagation(); smpStopAndHide(); });
+  $('songs-bg-btn')?.addEventListener('click', () => {
+    _songsBgPlay = !_songsBgPlay;
+    try { localStorage.setItem('songsBgPlay', _songsBgPlay ? '1' : '0'); } catch (er) {}
+    smpSyncBgButton();
+    toast(_songsBgPlay ? 'Music keeps playing in other sections 🎧' : 'Music will pause when you leave Songs', 'info');
+  });
+  smpSyncBgButton();
 
   // Full player controls
   $('fp-close-btn')?.addEventListener('click', closeFullPlayer);
@@ -7659,6 +8096,11 @@ async function renderBlockedList() {
 function setupGlobalVideoControl() {
   document.addEventListener('play', function(e) {
     if (e.target.tagName !== 'VIDEO') return;
+    if (typeof _songsAudioEl !== 'undefined' && _songsAudioEl && !_songsAudioEl.paused) {
+      _songsAudioEl.pause();
+      if (typeof updateMiniPlayerPlayIcon === 'function') updateMiniPlayerPlayIcon();
+      if (typeof updateFullPlayerPlayIcon === 'function') updateFullPlayerPlayIcon();
+    }
     document.querySelectorAll('video').forEach(function(v) {
       if (v !== e.target && !v.paused) {
         v.pause();
@@ -7685,7 +8127,7 @@ function switchView(view) {
   // The Songs mini player uses a dynamically-created <audio> that isn't in
   // the DOM, so pauseAllMedia() above can't find/stop it — without this,
   // music would keep playing invisibly after leaving the Songs tab.
-  if (view !== 'songs' && typeof _songsAudioEl !== 'undefined' && _songsAudioEl) {
+  if (view !== 'songs' && typeof _songsAudioEl !== 'undefined' && _songsAudioEl && !_songsBgPlay) {
     _songsAudioEl.pause();
     if (typeof updateMiniPlayerPlayIcon === 'function') updateMiniPlayerPlayIcon();
   }
@@ -7695,6 +8137,7 @@ function switchView(view) {
   document.querySelectorAll('.nav-item, .mnav-item').forEach(n => {
     n.classList.toggle('active', n.dataset.view === view);
   });
+  if (typeof smpUpdateVisibility === 'function') smpUpdateVisibility(view);
   if (view === 'feed') { if (!$('feed-list').hasChildNodes() || $('feed-list').querySelector('.loading-spinner')) loadFeed(); }
   if (view === 'confessions') loadConfessions();
   if (view === 'polls') loadPolls();
@@ -10073,7 +10516,46 @@ function watchClubUnread(clubId) {
 }
 
 
-function loadClubSections() {
+// ── Clubs cache: sections + per-section club counts are fetched ONCE (at app start / first open),
+// saved in memory and localStorage, and only refreshed in the background when older than 10 min
+// or after something changes — so opening the Clubs tab is instant instead of reloading every time.
+const CLUB_SEC_KEY = 'cv_club_sections_v1';
+const CLUB_SEC_FRESH_MS = 10 * 60 * 1000;
+let _clubSecCache = null;      // { sections, counts, ts }
+let _clubSecFetching = null;
+const _clubsMemCache = {};     // sectionId -> [{id, d}] of the last list we saw
+
+function clubSecReadStorage() {
+  try {
+    const j = JSON.parse(localStorage.getItem(CLUB_SEC_KEY) || 'null');
+    if (j && Array.isArray(j.sections) && j.counts && Date.now() - j.ts < 7 * 86400000) return j;
+  } catch (e) {}
+  return null;
+}
+function invalidateClubSectionsCache() { if (_clubSecCache) _clubSecCache.ts = 0; }
+function fetchClubSections() {
+  if (_clubSecFetching) return _clubSecFetching;
+  _clubSecFetching = (async () => {
+    const snap = await db.collection('clubSections').orderBy('createdAt', 'asc').get();
+    const custom = snap.docs.map(d => ({ id: d.id, name: d.data().name, emoji: d.data().emoji }));
+    const counts = {};
+    try {
+      const clubsSnap = await db.collection('clubs').get();
+      clubsSnap.forEach(doc => { const sec = doc.data().section || 'unassigned'; counts[sec] = (counts[sec] || 0) + 1; });
+    } catch (e) { /* counts are optional */ }
+    const data = { sections: [...DEFAULT_CLUB_SECTIONS, ...custom], counts, ts: Date.now() };
+    _clubSecCache = data;
+    try { localStorage.setItem(CLUB_SEC_KEY, JSON.stringify(data)); } catch (e) {}
+    return data;
+  })().finally(() => { _clubSecFetching = null; });
+  return _clubSecFetching;
+}
+function prefetchClubSections() {
+  if (!_clubSecCache) _clubSecCache = clubSecReadStorage();
+  if (!_clubSecCache || Date.now() - _clubSecCache.ts > CLUB_SEC_FRESH_MS) fetchClubSections().catch(() => {});
+}
+
+function loadClubSections(force) {
   // Reset back to the sections list whenever the Clubs tab is opened
   $('clubs-list-header').style.display = 'none';
   $('club-search-wrap').style.display = 'none';
@@ -10083,27 +10565,17 @@ function loadClubSections() {
   if (_clubsUnsub) { _clubsUnsub(); _clubsUnsub = null; }
   stopAllClubUnreadListeners();
 
-  const grid = $('club-sections-grid');
-  grid.innerHTML = '<div class="loading-spinner">Loading sections…</div>';
-
-  db.collection('clubSections').orderBy('createdAt', 'asc').get()
-    .then(async snap => {
-      const custom = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      const sections = [...DEFAULT_CLUB_SECTIONS, ...custom];
-      // One-time fetch to compute a real "N clubs" count per section instead
-      // of the old static "Tap to view clubs" placeholder — small collection,
-      // cheap to pull once when the Clubs tab opens.
-      let counts = {};
-      try {
-        const clubsSnap = await db.collection('clubs').get();
-        clubsSnap.forEach(doc => {
-          const sec = doc.data().section || 'unassigned';
-          counts[sec] = (counts[sec] || 0) + 1;
-        });
-      } catch (e) { /* fall back to no counts shown */ }
-      renderClubSections(sections, counts);
-    })
-    .catch(() => renderClubSections(DEFAULT_CLUB_SECTIONS, {}));
+  if (!_clubSecCache) _clubSecCache = clubSecReadStorage();
+  const c = _clubSecCache;
+  if (c && !force) {
+    renderClubSections(c.sections, c.counts);                       // instant, no spinner
+    if (Date.now() - c.ts > CLUB_SEC_FRESH_MS) {                    // quietly refresh if it's getting old
+      fetchClubSections().then(d => renderClubSections(d.sections, d.counts)).catch(() => {});
+    }
+    return;
+  }
+  $('club-sections-grid').innerHTML = '<div class="loading-spinner">Loading sections…</div>';
+  fetchClubSections().then(d => renderClubSections(d.sections, d.counts)).catch(() => renderClubSections(DEFAULT_CLUB_SECTIONS, {}));
 }
 
 function renderClubSections(sections, counts) {
@@ -10144,7 +10616,7 @@ $('submit-section-btn').addEventListener('click', async () => {
     });
     closeModal('modal-section');
     toast('Section added! 🏫', 'success');
-    loadClubSections();
+    loadClubSections(true);
   } catch(e) { toast(e.message, 'error'); }
   hideLoading();
 });
@@ -10216,6 +10688,7 @@ $('submit-club-btn').addEventListener('click', async () => {
     $('club-approval-toggle').checked = false;
     closeModal('modal-club');
     toast(isPrivate ? 'Private club created! 🔒' : 'Club created! 🏛️', 'success');
+    invalidateClubSectionsCache();
     loadClubs();
     updateProfileStats();
   } catch(e) { toast(e.message, 'error'); }
@@ -10229,21 +10702,24 @@ $('club-search-input').addEventListener('input', () => renderClubGrid());
 
 function loadClubs() {
   const grid = $('club-grid');
-  grid.innerHTML = '<div class="loading-spinner">Loading clubs…</div>';
   if (_clubsUnsub) { _clubsUnsub(); _clubsUnsub = null; }
   if (!currentClubSection) { grid.innerHTML = '<div class="loading-spinner">Select a section above.</div>'; return; }
+  const cachedDocs = _clubsMemCache[currentClubSection.id];
+  if (cachedDocs && cachedDocs.length) { _clubsAllDocs = cachedDocs; renderClubGrid(); }      // instant
+  else grid.innerHTML = '<div class="loading-spinner">Loading clubs…</div>';
 
   _clubsUnsub = db.collection('clubs')
     .where('section', '==', currentClubSection.id)
     .limit(30)
     .onSnapshot(snap => {
-      if (snap.empty) { _clubsAllDocs = []; grid.innerHTML = `<div class="loading-spinner">No clubs yet in ${escHtml(currentClubSection.name)}. Create one! 🏛️</div>`; return; }
+      if (snap.empty) { _clubsAllDocs = []; _clubsMemCache[currentClubSection.id] = []; grid.innerHTML = `<div class="loading-spinner">No clubs yet in ${escHtml(currentClubSection.name)}. Create one! 🏛️</div>`; return; }
       const docs = snap.docs.slice().sort((a, b) => {
         const ta = a.data().createdAt?.toMillis?.() || 0;
         const tb = b.data().createdAt?.toMillis?.() || 0;
         return tb - ta;
       });
       _clubsAllDocs = docs.map(doc => ({ id: doc.id, d: doc.data() }));
+      _clubsMemCache[currentClubSection.id] = _clubsAllDocs;
       renderClubGrid();
     }, err => {
       grid.innerHTML = `<div class="loading-spinner">Couldn't load clubs: ${escHtml(err.message)}</div>`;
@@ -10875,12 +11351,13 @@ function openClubDashboard(clubId, clubData) {
         <div class="club-tab-bar-wrap">
           <div class="club-tab-bar" id="club-tab-bar">
             ${(() => {
-              const tabs = ['💬 Chat','🔥 Activity','📢 Announce','📅 Events','🗳️ Polls','🖼️ Gallery','📝 Notes','✅ Projects','🎮 Games','👥 Members'];
+              // [id, label] — ids are what renderClubTab() switches on (1,2,3,7 were removed on purpose)
+              const tabs = [[0,'💬 Chat'],[4,'🗳️ Polls'],[5,'🖼️ Gallery'],[6,'📝 Notes'],[8,'🎮 Games'],[9,'👥 Members']];
               if (isOwner && clubData.approvalRequired) {
                 const pendingCount = (clubData.pendingApplicants || []).length;
-                tabs.push(pendingCount > 0 ? `🧾 Requests (${pendingCount})` : '🧾 Requests');
+                tabs.push([10, pendingCount > 0 ? `🧾 Requests (${pendingCount})` : '🧾 Requests']);
               }
-              return tabs.map((t,i) => `<button class="club-tab-btn ${i===0?'active':''}" data-tab="${i}">${t}</button>`).join('');
+              return tabs.map(([id,t],i) => `<button class="club-tab-btn ${i===0?'active':''}" data-tab="${id}">${t}</button>`).join('');
             })()}
           </div>
         </div>
@@ -10942,13 +11419,9 @@ function renderClubTab(tab, clubId, clubData, isOwner, isMember, isAppMod) {
   if (tab !== 0 && clubChatListener) { clubChatListener.off(); clubChatListener = null; }
 
   if (tab === 0) renderClubChat(body, clubId, clubData, isMember, isOwner, isAppMod);
-  else if (tab === 1) renderClubActivity(body, clubId, clubData, isMember);
-  else if (tab === 2) renderClubAnnouncements(body, clubId, clubData, isOwner, isAppMod);
-  else if (tab === 3) renderClubEvents(body, clubId, clubData, isOwner);
   else if (tab === 4) renderClubPolls(body, clubId, clubData, isMember);
   else if (tab === 5) renderClubGallery(body, clubId, clubData, isMember, isOwner);
   else if (tab === 6) renderClubNotes(body, clubId, clubData, isMember, isOwner);
-  else if (tab === 7) renderClubProjects(body, clubId, clubData, isMember, isOwner);
   else if (tab === 8) renderClubGames(body, clubId, clubData);
   else if (tab === 9) showClubMembers(clubId, clubData.name, clubData.emoji, clubData.members || [], clubData.createdBy);
   else if (tab === 10) renderClubRequests(body, clubId, clubData, isOwner);
@@ -11626,9 +12099,11 @@ function loadClubNotes(clubId, isOwner) {
         div.innerHTML = `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
           ${renderAvatarHtml(null, d.authorProfilePic, 26)}
           <div style="flex:1"><strong style="font-size:13px">${escHtml(d.authorName||'Member')}</strong><div style="font-size:11px;color:var(--muted)">${timeAgo(d.createdAt)}</div></div>
+          <button class="note-ai-btn" data-aid="${doc.id}" title="AI summary & quiz"><i class="fa-solid fa-wand-magic-sparkles"></i></button>
           ${canDelete ? `<button class="note-del-btn" data-id="${doc.id}" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px">🗑️</button>` : ''}
         </div>${d.text ? `<div style="font-size:14px;white-space:pre-wrap">${escHtml(d.text)}</div>` : ''}${fileBlock}`;
         el.appendChild(div);
+        div.querySelector('.note-ai-btn')?.addEventListener('click', () => openCampusAiForNote(aiClubNoteToNote(clubId, document.getElementById('club-dash-name')?.textContent || 'Club', doc.id, d)));
       });
       el.querySelectorAll('.note-del-btn').forEach(btn => {
         btn.addEventListener('click', async () => {
@@ -12398,7 +12873,1361 @@ function toggleAppFullscreen(btn){
 // Markup for the toggle button — drop this into any game's header row.
 const APP_FULLSCREEN_BTN_HTML = `<button class="btn-icon app-fullscreen-btn" title="Full screen" onclick="toggleAppFullscreen(this)"><i data-lucide="maximize"></i></button>`;
 
+/* CARROM_ENGINE_START */
+// Deterministic physics: both phones run the SAME fixed-step simulation from the
+// same start state + the same shot (striker x, vx, vy), so the opponent sees the
+// exact shot animate smoothly without streaming any frames over the network.
+// Only + - * / and Math.sqrt are used inside the simulation (IEEE-exact).
+const CRC = {
+  SIZE: 1000, FRAME: 80,
+  R_COIN: 21, R_STR: 28,
+  PCK: 12, PCK_R: 46, PCK_CAP: 38,
+  M_COIN: 1, M_STR: 2.6,
+  E_COIN: 0.9, E_WALL: 0.72,
+  FA: 300, FK: 1.0,
+  DT: 1 / 240, STOP: 6,
+  VMIN: 260, VMAX: 3000,
+  BASE_NEAR: 855, BASE_FAR: 145,
+  BASE_X0: 145, BASE_X1: 855,
+  MAX_STEPS: 240 * 16,
+  TURN_MS: 40000
+};
+CRC.POCKETS = [[12, 12], [988, 12], [12, 988], [988, 988]];
+const CRC_DIRS12 = [[1,0],[0.8660254,0.5],[0.5,0.8660254],[0,1],[-0.5,0.8660254],[-0.8660254,0.5],
+                    [-1,0],[-0.8660254,-0.5],[-0.5,-0.8660254],[0,-1],[0.5,-0.8660254],[0.8660254,-0.5]];
+
+function carromSideOf(i) { return i === 0 ? null : (i <= 9 ? 'white' : 'black'); }
+function carromBaselineY(side) { return side === 'white' ? CRC.BASE_NEAR : CRC.BASE_FAR; }
+
+// Classic formation: queen centre, inner hexagon of 6, outer ring of 12 (9 white + 9 black).
+function carromInitialState() {
+  const d = 2 * CRC.R_COIN + 0.8, cx = 500, cy = 500;
+  const slots = [];
+  for (let k = 0; k < 6; k++) {
+    const a = (-90 + 60 * k) * Math.PI / 180;
+    slots.push({ x: cx + d * Math.cos(a), y: cy + d * Math.sin(a), c: k % 2 === 0 ? 'w' : 'b' });
+    slots.push({ x: cx + 2 * d * Math.cos(a), y: cy + 2 * d * Math.sin(a), c: k % 2 === 0 ? 'b' : 'w' });
+    const a2 = (-60 + 60 * k) * Math.PI / 180;
+    slots.push({ x: cx + d * 1.7320508 * Math.cos(a2), y: cy + d * 1.7320508 * Math.sin(a2), c: k % 2 === 0 ? 'w' : 'b' });
+  }
+  const pos = new Array(38).fill(0), alive = new Array(19).fill(1);
+  pos[0] = cx; pos[1] = cy;
+  let wi = 1, bi = 10;
+  slots.forEach(s => {
+    const id = s.c === 'w' ? wi++ : bi++;
+    pos[id * 2] = Math.round(s.x * 1000) / 1000;
+    pos[id * 2 + 1] = Math.round(s.y * 1000) / 1000;
+  });
+  return { pos, alive };
+}
+
+function carromNewSim() {
+  const N = 20;
+  const S = {
+    x: new Float64Array(N), y: new Float64Array(N), vx: new Float64Array(N), vy: new Float64Array(N),
+    alive: new Uint8Array(N), r: new Float64Array(N), m: new Float64Array(N),
+    pocketed: [], strikerPocketed: false, steps: 0, ev: [], fx: [], moving: false
+  };
+  for (let i = 0; i < N; i++) { S.r[i] = i === 19 ? CRC.R_STR : CRC.R_COIN; S.m[i] = i === 19 ? CRC.M_STR : CRC.M_COIN; }
+  return S;
+}
+
+function carromLoadState(S, pos, alive) {
+  for (let i = 0; i < 19; i++) {
+    S.x[i] = pos[i * 2]; S.y[i] = pos[i * 2 + 1];
+    S.vx[i] = 0; S.vy[i] = 0; S.alive[i] = alive[i] ? 1 : 0;
+  }
+  S.alive[19] = 0; S.vx[19] = 0; S.vy[19] = 0;
+  S.pocketed = []; S.strikerPocketed = false; S.steps = 0; S.ev = []; S.fx = []; S.moving = false;
+}
+
+function carromExportState(S) {
+  const pos = [], alive = [];
+  for (let i = 0; i < 19; i++) {
+    pos.push(Number.isFinite(S.x[i]) ? S.x[i] : 500, Number.isFinite(S.y[i]) ? S.y[i] : 500);
+    alive.push(S.alive[i] ? 1 : 0);
+  }
+  return { pos, alive };
+}
+
+function carromWalls(S) {
+  const L = CRC.SIZE, e = CRC.E_WALL;
+  for (let i = 0; i < 20; i++) {
+    if (!S.alive[i]) continue;
+    const r = S.r[i];
+    if (S.x[i] < r) { S.x[i] = r; if (S.vx[i] < 0) { if (-S.vx[i] > 90) S.ev.push(2, -S.vx[i]); S.vx[i] = -S.vx[i] * e; } }
+    else if (S.x[i] > L - r) { S.x[i] = L - r; if (S.vx[i] > 0) { if (S.vx[i] > 90) S.ev.push(2, S.vx[i]); S.vx[i] = -S.vx[i] * e; } }
+    if (S.y[i] < r) { S.y[i] = r; if (S.vy[i] < 0) { if (-S.vy[i] > 90) S.ev.push(2, -S.vy[i]); S.vy[i] = -S.vy[i] * e; } }
+    else if (S.y[i] > L - r) { S.y[i] = L - r; if (S.vy[i] > 0) { if (S.vy[i] > 90) S.ev.push(2, S.vy[i]); S.vy[i] = -S.vy[i] * e; } }
+  }
+}
+
+function carromStep(S) {
+  const N = 20, dt = CRC.DT;
+  for (let i = 0; i < N; i++) {
+    if (!S.alive[i]) continue;
+    const vx = S.vx[i], vy = S.vy[i];
+    const sp2 = vx * vx + vy * vy;
+    if (sp2 === 0) continue;
+    const sp = Math.sqrt(sp2);
+    const ns = sp - (CRC.FA + CRC.FK * sp) * dt;
+    if (ns <= CRC.STOP) { S.vx[i] = 0; S.vy[i] = 0; continue; }
+    const f = ns / sp;
+    S.vx[i] = vx * f; S.vy[i] = vy * f;
+    S.x[i] += S.vx[i] * dt; S.y[i] += S.vy[i] * dt;
+  }
+  carromWalls(S);
+  for (let pass = 0; pass < 2; pass++) {
+    for (let i = 0; i < N - 1; i++) {
+      if (!S.alive[i]) continue;
+      for (let j = i + 1; j < N; j++) {
+        if (!S.alive[j]) continue;
+        const dx = S.x[j] - S.x[i], dy = S.y[j] - S.y[i], rs = S.r[i] + S.r[j];
+        const d2 = dx * dx + dy * dy;
+        if (d2 >= rs * rs) continue;
+        let nx = 1, ny = 0, d = 0;
+        if (d2 > 1e-9) { d = Math.sqrt(d2); nx = dx / d; ny = dy / d; }
+        const im = 1 / S.m[i], jm = 1 / S.m[j], tot = im + jm, ov = rs - d;
+        S.x[i] -= nx * ov * (im / tot); S.y[i] -= ny * ov * (im / tot);
+        S.x[j] += nx * ov * (jm / tot); S.y[j] += ny * ov * (jm / tot);
+        const rvn = (S.vx[j] - S.vx[i]) * nx + (S.vy[j] - S.vy[i]) * ny;
+        if (rvn < 0) {
+          const imp = -(1 + CRC.E_COIN) * rvn / tot;
+          S.vx[i] -= imp * im * nx; S.vy[i] -= imp * im * ny;
+          S.vx[j] += imp * jm * nx; S.vy[j] += imp * jm * ny;
+          if (pass === 0 && -rvn > 40) S.ev.push(1, -rvn);
+        }
+      }
+    }
+  }
+  carromWalls(S);
+  const cap2 = CRC.PCK_CAP * CRC.PCK_CAP;
+  for (let i = 0; i < N; i++) {
+    if (!S.alive[i]) continue;
+    for (let p = 0; p < 4; p++) {
+      const px = CRC.POCKETS[p][0], py = CRC.POCKETS[p][1];
+      const dx = S.x[i] - px, dy = S.y[i] - py;
+      if (dx * dx + dy * dy < cap2) {
+        S.alive[i] = 0; S.vx[i] = 0; S.vy[i] = 0;
+        if (i === 19) S.strikerPocketed = true; else S.pocketed.push(i);
+        S.fx.push(i, S.x[i], S.y[i], px, py);
+        S.ev.push(3, 1);
+        break;
+      }
+    }
+  }
+  let moving = false;
+  for (let i = 0; i < N; i++) if (S.alive[i] && (S.vx[i] !== 0 || S.vy[i] !== 0)) { moving = true; break; }
+  S.moving = moving;
+  S.steps++;
+}
+
+function carromBlocked(S, x, y, ignoreId) {
+  const lim = CRC.R_STR + CRC.R_COIN + 0.5;
+  for (let i = 0; i < 19; i++) {
+    if (i === ignoreId || !S.alive[i]) continue;
+    const dx = S.x[i] - x, dy = S.y[i] - y;
+    if (dx * dx + dy * dy < lim * lim) return true;
+  }
+  return false;
+}
+
+// Nearest striker x on the baseline that doesn't overlap a coin.
+function carromFreeX(S, x, side) {
+  const y = carromBaselineY(side);
+  x = Math.max(CRC.BASE_X0, Math.min(CRC.BASE_X1, x));
+  if (!carromBlocked(S, x, y, -1)) return x;
+  for (let k = 2; k <= 720; k += 2) {
+    if (x + k <= CRC.BASE_X1 && !carromBlocked(S, x + k, y, -1)) return x + k;
+    if (x - k >= CRC.BASE_X0 && !carromBlocked(S, x - k, y, -1)) return x - k;
+  }
+  return x;
+}
+
+// Put a returned coin back at the centre (or the nearest free spot around it).
+function carromPlaceFree(S, id) {
+  const lim = 2 * CRC.R_COIN + 0.5, d = lim + 0.5;
+  const cands = [[500, 500]];
+  for (let ring = 1; ring <= 6; ring++) for (let k = 0; k < 12; k++) cands.push([500 + CRC_DIRS12[k][0] * ring * d, 500 + CRC_DIRS12[k][1] * ring * d]);
+  for (let c = 0; c < cands.length; c++) {
+    let ok = true;
+    for (let j = 0; j < 19; j++) {
+      if (j === id || !S.alive[j]) continue;
+      const dx = S.x[j] - cands[c][0], dy = S.y[j] - cands[c][1];
+      if (dx * dx + dy * dy < lim * lim) { ok = false; break; }
+    }
+    if (ok) { S.x[id] = cands[c][0]; S.y[id] = cands[c][1]; S.vx[id] = 0; S.vy[id] = 0; S.alive[id] = 1; return; }
+  }
+  S.x[id] = 500; S.y[id] = 500; S.vx[id] = 0; S.vy[id] = 0; S.alive[id] = 1;
+}
+
+// Apply the carrom rules to a finished shot. Mutates S (returned coins, striker removed).
+// ctx = { side, queenState:'board'|'pending'|'white'|'black', queenBy, aliveBefore:[19] }
+function carromResolve(S, ctx) {
+  const side = ctx.side, other = side === 'white' ? 'black' : 'white';
+  const pk = S.pocketed.slice();
+  const own = pk.filter(i => carromSideOf(i) === side);
+  const qIn = pk.indexOf(0) >= 0;
+  let qs = ctx.queenState || 'board', qb = ctx.queenBy || null;
+  let keep = false, winner = null;
+  const back = [], msg = [];
+  S.alive[19] = 0; S.vx[19] = 0; S.vy[19] = 0;
+
+  if (S.strikerPocketed) {
+    msg.push('Foul: striker pocketed');
+    own.forEach(i => back.push(i));
+    if (qIn) back.push(0);
+    if (qs === 'pending' && qb === side) { if (back.indexOf(0) < 0) back.push(0); }
+    if (qs === 'pending') { qs = 'board'; qb = null; }
+    if (qIn && qs !== 'white' && qs !== 'black') { qs = 'board'; qb = null; }
+    let prev = -1;
+    for (let i = 1; i < 19; i++) if (carromSideOf(i) === side && !ctx.aliveBefore[i] && own.indexOf(i) < 0 && back.indexOf(i) < 0) prev = i;
+    if (prev > 0) { back.push(prev); msg.push('a coin goes back to the centre'); }
+  } else {
+    if (qs === 'pending' && qb === side) {
+      if (own.length) { qs = side; qb = side; keep = true; msg.push('Queen covered!'); }
+      else { back.push(0); qs = 'board'; qb = null; msg.push('Queen not covered, back to centre'); }
+    } else if (qIn) {
+      if (own.length) { qs = side; qb = side; keep = true; msg.push('Queen and cover!'); }
+      else { qs = 'pending'; qb = side; keep = true; msg.push('Queen pocketed, cover it now'); }
+    }
+    if (own.length) keep = true;
+    if (!msg.length && pk.length) msg.push(own.length ? 'Nice pot!' : 'Wrong colour pocketed');
+  }
+  back.forEach(id => carromPlaceFree(S, id));
+
+  // win: all 9 coins of a colour pocketed AND queen already covered by someone
+  const allOut = c => { for (let i = 1; i < 19; i++) if (carromSideOf(i) === c && S.alive[i]) return false; return true; };
+  [side, other].forEach(c => {
+    if (winner || !allOut(c)) return;
+    if (qs === 'white' || qs === 'black') { winner = c; }
+    else {
+      let pick = -1;
+      for (let i = 1; i < 19; i++) if (carromSideOf(i) === c && pk.indexOf(i) >= 0) pick = i;
+      if (pick < 0) for (let i = 1; i < 19; i++) if (carromSideOf(i) === c) pick = i;
+      carromPlaceFree(S, pick);
+      msg.push('Queen not covered yet, coin returned');
+    }
+  });
+  if (winner) keep = false;
+  const ex = carromExportState(S);
+  return { pos: ex.pos, alive: ex.alive, queen: { state: qs, by: qb }, keep, winnerSide: winner, msg: msg.join(' · ') };
+}
+
+// Where will a shot go? Used for the dotted aim line (local only, not part of the sim).
+function carromRay(S, sx, sy, dx, dy) {
+  let bestT = 1e9, hit = null;
+  const rs = CRC.R_STR;
+  for (let i = 0; i < 19; i++) {
+    if (!S.alive[i]) continue;
+    const fx = sx - S.x[i], fy = sy - S.y[i], R = rs + CRC.R_COIN;
+    const b = fx * dx + fy * dy, c = fx * fx + fy * fy - R * R;
+    const disc = b * b - c;
+    if (disc < 0) continue;
+    const t = -b - Math.sqrt(disc);
+    if (t > 0 && t < bestT) { bestT = t; hit = i; }
+  }
+  const L = CRC.SIZE;
+  let tw = 1e9;
+  if (dx > 1e-9) tw = Math.min(tw, (L - rs - sx) / dx); else if (dx < -1e-9) tw = Math.min(tw, (rs - sx) / dx);
+  if (dy > 1e-9) tw = Math.min(tw, (L - rs - sy) / dy); else if (dy < -1e-9) tw = Math.min(tw, (rs - sy) / dy);
+  if (hit !== null && bestT <= tw) return { t: bestT, kind: 'coin', id: hit, x: sx + dx * bestT, y: sy + dy * bestT };
+  return { t: tw, kind: 'wall', x: sx + dx * tw, y: sy + dy * tw };
+}
+/* CARROM_ENGINE_END */
+/* CARROM_BOT_START */
+// Practice bot. It does not cheat with hidden knowledge: it proposes shots from
+// geometry (coin -> pocket lines), then PLAYS each candidate through the real
+// physics + rules engine on a scratch board and keeps the best outcome.
+// Difficulty = how many candidates it tries and how shaky its aim/power is.
+const CRB_LEVELS = {
+  easy:   { label: 'Easy',   n: 6,  probes: 8,  noise: 0.09, powNoise: 0.14, pick: 4 },
+  medium: { label: 'Medium', n: 14, probes: 16, noise: 0.030, powNoise: 0.05, pick: 2 },
+  hard:   { label: 'Hard',   n: 30, probes: 30, noise: 0.008, powNoise: 0.015, pick: 1 }
+};
+
+function carromCopySim(dst, src) {
+  dst.x.set(src.x); dst.y.set(src.y); dst.alive.set(src.alive); dst.vx.fill(0); dst.vy.fill(0);
+}
+
+// Launch speed so that, after sliding distance d under the table friction, the speed left is vEnd.
+function carromSpeedFor(d, vEnd) {
+  const FA = CRC.FA; let lo = vEnd, hi = 3600;
+  for (let i = 0; i < 28; i++) {
+    const mid = (lo + hi) / 2;
+    const dist = (mid - vEnd) - FA * Math.log((mid + FA) / (vEnd + FA));
+    if (dist < d) lo = mid; else hi = mid;
+  }
+  return hi;
+}
+
+function carromSegClear(S, ax, ay, bx, by, r, ignoreId) {
+  const abx = bx - ax, aby = by - ay, ab2 = abx * abx + aby * aby || 1;
+  for (let i = 0; i < 19; i++) {
+    if (i === ignoreId || !S.alive[i]) continue;
+    let t = ((S.x[i] - ax) * abx + (S.y[i] - ay) * aby) / ab2;
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    const dx = S.x[i] - (ax + abx * t), dy = S.y[i] - (ay + aby * t);
+    if (dx * dx + dy * dy < r * r) return false;
+  }
+  return true;
+}
+
+function carromBotCandidates(S, side, queenState, queenBy) {
+  const baseY = carromBaselineY(side), out = [], ids = [];
+  const pendingMine = queenState === 'pending' && queenBy === side;
+  for (let i = 1; i < 19; i++) if (carromSideOf(i) === side && S.alive[i]) ids.push(i);
+  if (!pendingMine && S.alive[0] && queenState === 'board') ids.push(0);
+  const xs = [];
+  for (let k = 0; k <= 12; k++) xs.push(CRC.BASE_X0 + 10 + (CRC.BASE_X1 - CRC.BASE_X0 - 20) * k / 12);
+  for (const id of ids) {
+    const cx = S.x[id], cy = S.y[id];
+    for (const pk of CRC.POCKETS) {
+      let dx = pk[0] - cx, dy = pk[1] - cy;
+      const dp = Math.sqrt(dx * dx + dy * dy); if (dp < 1) continue;
+      dx /= dp; dy /= dp;
+      const gx = cx - dx * (CRC.R_COIN + CRC.R_STR), gy = cy - dy * (CRC.R_COIN + CRC.R_STR);
+      if (gx < CRC.R_STR || gx > 1000 - CRC.R_STR || gy < CRC.R_STR || gy > 1000 - CRC.R_STR) continue;
+      if (!carromSegClear(S, cx, cy, pk[0], pk[1], 2 * CRC.R_COIN - 3, id)) continue;
+      for (const x of xs) {
+        if (carromBlocked(S, x, baseY, -1)) continue;
+        let vx = gx - x, vy = gy - baseY; const len = Math.sqrt(vx * vx + vy * vy);
+        if (len < 5) continue; vx /= len; vy /= len;
+        const cos = vx * dx + vy * dy; if (cos < 0.3) continue;
+        if (!carromSegClear(S, x, baseY, gx, gy, CRC.R_STR + CRC.R_COIN - 3, id)) continue;
+        const vCoin = carromSpeedFor(dp * 1.05 + 30, 40);
+        const vContact = vCoin / (1.37 * (0.4 + 0.6 * cos));
+        const v0 = carromSpeedFor(len, Math.min(vContact, 3000));
+        out.push({ x, vx, vy, speed: Math.min(CRC.VMAX, Math.max(CRC.VMIN, v0)), h: cos * 100 - len * 0.04 - dp * 0.06 - (id === 0 ? 5 : 0) });
+      }
+    }
+  }
+  out.sort((a, b) => b.h - a.h);
+  return out;
+}
+
+function carromBotRun(T, S, side, ctx, c, mul) {
+  carromCopySim(T, S);
+  const sp = Math.min(CRC.VMAX, c.speed * mul);
+  T.alive[19] = 1; T.x[19] = c.x; T.y[19] = carromBaselineY(side); T.vx[19] = c.vx * sp; T.vy[19] = c.vy * sp;
+  T.pocketed = []; T.strikerPocketed = false; T.steps = 0; T.ev = []; T.fx = []; T.moving = true;
+  let n = 0;
+  while (T.moving && n < CRC.MAX_STEPS) { carromStep(T); n++; if (T.ev.length > 64) T.ev.length = 0; if (T.fx.length > 64) T.fx.length = 0; }
+  const pk = T.pocketed.slice(), foul = T.strikerPocketed;
+  const res = carromResolve(T, { side, queenState: ctx.queenState, queenBy: ctx.queenBy, aliveBefore: ctx.aliveBefore });
+  const own = pk.filter(i => carromSideOf(i) === side).length;
+  const opp = pk.filter(i => carromSideOf(i) !== side && i !== 0).length;
+  const qIn = pk.indexOf(0) >= 0;
+  let score = own * 10 - opp * 8 + (qIn ? (own > 0 ? 25 : 5) : 0) + (res.keep ? 4 : 0) - (foul ? 25 : 0);
+  if (ctx.queenState === 'pending' && ctx.queenBy === side && res.queen.state === 'board') score -= 15;
+  if (res.winnerSide === side) score += 1000; else if (res.winnerSide) score -= 1000;
+  // gentle positional sense: leave own coins nearer a pocket, opponent's farther (stops endgame stalls)
+  for (let i = 1; i < 19; i++) {
+    if (!T.alive[i]) continue;
+    let best = 1e9;
+    for (const pk of CRC.POCKETS) { const dx = T.x[i] - pk[0], dy = T.y[i] - pk[1]; const d = Math.sqrt(dx * dx + dy * dy); if (d < best) best = d; }
+    score += carromSideOf(i) === side ? -best * 0.015 : best * 0.008;
+  }
+  return { c, sp, score };
+}
+
+// Plans a shot without freezing the UI (works in small time slices). done({sx, vx, vy}).
+function carromBotPlan(S, side, ctx, levelKey, done) {
+  const lv = CRB_LEVELS[levelKey] || CRB_LEVELS.medium;
+  const cands = carromBotCandidates(S, side, ctx.queenState, ctx.queenBy).slice(0, lv.n);
+  const jobs = [];
+  cands.forEach(c => { jobs.push([c, 1.0]); jobs.push([c, 1.15]); jobs.push([c, 1.4]); });
+  if (!jobs.length) {                                         // no clean line: try a few probing shots toward the middle
+    const dirY = side === 'white' ? -1 : 1;
+    for (let k = 0; k < 7; k++) {
+      const x = CRC.BASE_X0 + 40 + (CRC.BASE_X1 - CRC.BASE_X0 - 80) * k / 6;
+      let vx = 500 - x, vy = 500 - carromBaselineY(side); const l = Math.sqrt(vx * vx + vy * vy);
+      jobs.push([{ x, vx: vx / l, vy: vy / l, speed: 1500 + Math.random() * 700 }, 1.0]);
+    }
+  }
+  const T = carromNewSim(), results = []; let i = 0;
+  let probed = false;
+  const probeJobs = () => {                                   // no good line found: try direct pushes at our coins
+    const mine = [];
+    for (let k = 1; k < 19; k++) if (carromSideOf(k) === side && S.alive[k]) mine.push(k);
+    if (S.alive[0] && ctx.queenState === 'board') mine.push(0);
+    const all = [];
+    mine.forEach(id => {
+      for (let k = 0; k <= 12; k++) {
+        const x = CRC.BASE_X0 + 10 + (CRC.BASE_X1 - CRC.BASE_X0 - 20) * k / 12;
+        if (carromBlocked(S, x, carromBaselineY(side), -1)) continue;
+        for (const off of [-0.5, 0, 0.5]) {
+          let vx = S.x[id] + off * CRC.R_COIN - x, vy = S.y[id] - carromBaselineY(side); const l = Math.sqrt(vx * vx + vy * vy);
+          if (l < 5) continue;
+          all.push({ x, vx: vx / l, vy: vy / l, speed: 900 + Math.random() * 1500 });
+        }
+      }
+    });
+    for (let k = all.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); const t = all[k]; all[k] = all[j]; all[j] = t; }
+    return all.slice(0, lv.probes).map(c => [c, 1.0]);
+  };
+  const finish = () => {
+    if (!probed && (!results.length || Math.max.apply(null, results.map(r => r.score)) < 8)) {
+      probed = true; const extra = probeJobs();
+      if (extra.length) { jobs.push.apply(jobs, extra); slice(); return; }
+    }
+    results.sort((a, b) => b.score - a.score);
+    const pick = results[Math.min(results.length - 1, Math.floor(Math.random() * Math.min(lv.pick, results.length)))] || results[0];
+    const c = pick.c, a = (Math.random() + Math.random() - 1) * lv.noise;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    const ux = c.vx * ca - c.vy * sa, uy = c.vx * sa + c.vy * ca;
+    const speed = Math.max(CRC.VMIN, Math.min(CRC.VMAX, pick.sp * (1 + (Math.random() * 2 - 1) * lv.powNoise)));
+    done({ sx: carromFreeX(S, c.x, side), vx: ux * speed, vy: uy * speed, expected: pick.score });
+  };
+  const slice = () => {
+    const t0 = performance.now();
+    while (i < jobs.length && performance.now() - t0 < 10) { const j = jobs[i++]; results.push(carromBotRun(T, S, side, ctx, j[0], j[1])); }
+    if (i < jobs.length) setTimeout(slice, 0); else finish();
+  };
+  slice();
+}
+/* CARROM_BOT_END */
+
+
+
+// ══════════════════════════════════════════════════════════════════
+// CLUB GAMES — CARROM (online 2-player, deterministic shared physics)
+// ══════════════════════════════════════════════════════════════════
+let carromRoomsUnsub = null;
+let CRS = null; // the live carrom session (null when no room is open)
+
+function carromEnsureStyles() {
+  if (document.getElementById('carrom-styles')) return;
+  const st = document.createElement('style');
+  st.id = 'carrom-styles';
+  st.textContent = `
+  .cr-wrap{max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:8px;user-select:none;-webkit-user-select:none}
+  .cr-card{display:flex;align-items:center;gap:10px;padding:8px 12px 10px;border-radius:14px;position:relative;overflow:hidden;
+    background:linear-gradient(180deg,#34200f,#22150a);color:#f6e7cb;border:1px solid rgba(255,214,150,.16);transition:box-shadow .25s,border-color .25s}
+  .cr-card.turn{border-color:#f0b94d;box-shadow:0 0 0 1px #f0b94d,0 6px 22px rgba(240,185,77,.22)}
+  .cr-card .cr-name{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cr-card .cr-sub{font-size:11px;opacity:.7;margin-top:2px;display:flex;align-items:center;gap:6px}
+  .cr-pips{display:flex;gap:3px;flex-wrap:wrap;margin-top:5px}
+  .cr-pip{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 -1px 2px rgba(0,0,0,.35);transition:opacity .3s,transform .3s}
+  .cr-pip.w{background:radial-gradient(circle at 35% 30%,#fffaf0,#d9c9a0)}
+  .cr-pip.b{background:radial-gradient(circle at 35% 30%,#5b5b60,#111)}
+  .cr-pip.q{background:radial-gradient(circle at 35% 30%,#ff7a6d,#b3261e)}
+  .cr-pip.gone{opacity:.18;transform:scale(.7)}
+  .cr-pip.pend{animation:crPend 1s ease-in-out infinite}
+  @keyframes crPend{50%{transform:scale(1.35)}}
+  .cr-timer{position:absolute;left:0;bottom:0;height:3px;width:0;background:#f0b94d;transition:width .25s linear}
+  .cr-timer.low{background:#ef5350}
+  .cr-board-wrap{position:relative;border-radius:18px;box-shadow:0 16px 40px rgba(0,0,0,.45);background:#3b2111;line-height:0;touch-action:none}
+  .cr-board-wrap canvas{border-radius:18px;touch-action:none;cursor:crosshair;display:block;margin:0 auto}
+  .cr-banner{position:absolute;left:50%;top:14px;transform:translate(-50%,-8px);padding:8px 16px;border-radius:99px;line-height:1.3;
+    background:rgba(24,14,6,.88);color:#ffe6b0;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
+    border:1px solid rgba(240,185,77,.4);max-width:88%;text-align:center}
+  .cr-banner.show{opacity:1;transform:translate(-50%,0)}
+  .cr-controls{padding:10px 14px 12px;border-radius:14px;background:linear-gradient(180deg,#2c1b0d,#22150a);border:1px solid rgba(255,214,150,.12);color:#f6e7cb}
+  .cr-status{font-size:13px;font-weight:600;text-align:center;min-height:18px;margin-bottom:8px}
+  .cr-slider-row{display:flex;align-items:center;gap:10px;font-size:11px;opacity:.9}
+  .cr-slider{-webkit-appearance:none;appearance:none;flex:1;height:10px;border-radius:99px;outline:none;
+    background:linear-gradient(90deg,#8a5a2b,#e2b26a 50%,#8a5a2b);box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+  .cr-slider::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border-radius:50%;border:3px solid #fff7e3;
+    background:radial-gradient(circle at 35% 30%,#fff,#9ed6cf 55%,#4f9b92);box-shadow:0 3px 8px rgba(0,0,0,.5)}
+  .cr-slider::-moz-range-thumb{width:28px;height:28px;border-radius:50%;border:3px solid #fff7e3;background:radial-gradient(circle at 35% 30%,#fff,#9ed6cf 55%,#4f9b92)}
+  .cr-slider:disabled{opacity:.35}
+  .cr-over{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;border-radius:18px;
+    background:rgba(20,11,4,.82);backdrop-filter:blur(3px);color:#ffe9bd;text-align:center;line-height:1.3;z-index:5;padding:20px}
+  .cr-over.show{display:flex}
+  .cr-over h3{margin:0;font-size:22px}
+  .cr-over button{padding:10px 20px;border-radius:12px;border:none;font-weight:700;cursor:pointer;font-size:14px}
+  .cr-btn-main{background:#f0b94d;color:#2a1706}
+  .cr-btn-ghost{background:rgba(255,255,255,.12);color:#ffe9bd}
+  .cr-help{font-size:11px;opacity:.65;text-align:center;margin-top:6px}
+  .cr-mini-board{width:38px;height:38px;border-radius:9px;border:3px solid #5a2f14;box-sizing:border-box;
+    background:radial-gradient(circle at 50% 50%,#c62828 0 15%,#2b1a0e 16% 19%,transparent 20%),linear-gradient(135deg,#ecd29a,#d9b06e)}
+  .cr-practice{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px;margin-bottom:12px;border-radius:14px;
+    background:linear-gradient(135deg,#34200f,#22150a);border:1px solid rgba(240,185,77,.28);color:#f6e7cb}
+  .cr-lv{display:flex;gap:6px}
+  .cr-lv button{padding:8px 14px;border-radius:99px;border:1px solid rgba(240,185,77,.5);background:rgba(240,185,77,.1);color:#ffe6b0;font-weight:700;font-size:12.5px;cursor:pointer}
+  .cr-lv button:hover{background:#f0b94d;color:#2a1706}
+  .cr-bot-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none;
+    background:radial-gradient(circle at 35% 30%,#6b6b78,#2b2b33);box-shadow:inset 0 -2px 4px rgba(0,0,0,.4)}
+  @media (prefers-reduced-motion:reduce){.cr-pip.pend{animation:none}.cr-banner{transition:none}}
+  `;
+  document.head.appendChild(st);
+}
+
+// ── tiny synth sounds (no audio files) ──
+let _crAC = null;
+function carromAC() {
+  try {
+    if (!_crAC) _crAC = new (window.AudioContext || window.webkitAudioContext)();
+    if (_crAC.state === 'suspended') _crAC.resume();
+  } catch (e) {}
+  return _crAC;
+}
+function carromMuted() { return localStorage.getItem('carromSoundsMuted') === '1'; }
+function carromBlip(type, f0, f1, dur, gain) {
+  if (carromMuted()) return;
+  const ac = _crAC; if (!ac || ac.state !== 'running') return;
+  try {
+    const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+    g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.02);
+  } catch (e) {}
+}
+function carromSound(kind, intensity) {
+  const k = Math.min(1, (intensity || 800) / 1800);
+  if (kind === 1) carromBlip('triangle', 1500 + k * 700, 700, 0.05, 0.05 + k * 0.16);   // coin clack
+  else if (kind === 2) carromBlip('sine', 240 + k * 80, 110, 0.08, 0.06 + k * 0.1);     // wall thud
+  else if (kind === 3) { carromBlip('sine', 520, 150, 0.22, 0.22); }                    // pocket drop
+  else if (kind === 4) carromBlip('sawtooth', 260, 90, 0.09, 0.06);                      // shot
+}
+
+
+// ══════════════ PRACTICE (vs bot): a local, in-memory room with the same API as Firestore ══════════════
+function carromMakeLocalRoom(level, myUid, myName, myPic) {
+  const init = carromInitialState(), lv = CRB_LEVELS[level] || CRB_LEVELS.medium;
+  let doc = {
+    host: myUid, hostName: myName, status: 'playing',
+    players: [{ uid: myUid, name: myName, pic: myPic || '', side: 'white' }, { uid: 'bot', name: 'Carrom Bot (' + lv.label + ')', pic: '', side: 'black', bot: true }],
+    round: 1, seq: 0, pos: init.pos, alive: init.alive, turn: myUid, turnSide: 'white',
+    queen: { state: 'board', by: null }, shot: null, winner: null, misses: {}, lastEvent: null
+  };
+  const subs = [];
+  const snap = () => ({ exists: true, id: 'local', data: () => JSON.parse(JSON.stringify(doc)) });
+  const notify = () => subs.slice().forEach(cb => setTimeout(() => cb(snap()), 0));
+  return {
+    _local: true, level,
+    get: () => Promise.resolve(snap()),
+    update(u) {
+      for (const k in u) {
+        const v = JSON.parse(JSON.stringify(u[k] === undefined ? null : u[k]));
+        if (k.indexOf('.') > 0) { const ks = k.split('.'); let c = doc; for (let i = 0; i < ks.length - 1; i++) { if (typeof c[ks[i]] !== 'object' || c[ks[i]] === null) c[ks[i]] = {}; c = c[ks[i]]; } c[ks[ks.length - 1]] = v; }
+        else doc[k] = v;
+      }
+      notify(); return Promise.resolve();
+    },
+    onSnapshot(cb) { subs.push(cb); setTimeout(() => cb(snap()), 0); return () => { const i = subs.indexOf(cb); if (i >= 0) subs.splice(i, 1); }; },
+    delete() { return Promise.resolve(); }
+  };
+}
+
+function carromRunTx(me, fn) {
+  if (me.roomRef._local) return fn({ get: r => r.get(), update: (r, u) => r.update(u) });
+  return db.runTransaction(fn);
+}
+
+function carromMaybeBot(me) {
+  if (!me.local || me.dead || me.botBusy || me.phase !== 'idle') return;
+  const v = me.view, r = me.room;
+  if (!v || v.status !== 'playing' || v.turnUid !== 'bot' || !r || r.shot || me.seq !== r.seq) return;
+  me.botBusy = true; me.hudDirty = true;
+  const seq = me.seq, round = me.round, t0 = performance.now(), S = me.sim;
+  const ctx = { side: 'black', queenState: v.queen.state, queenBy: v.queen.by, aliveBefore: Array.from(S.alive).slice(0, 19) };
+  carromBotPlan(S, 'black', ctx, me.level, m => {
+    setTimeout(() => {                                         // short "thinking" pause so it feels like an opponent
+      me.botBusy = false;
+      if (CRS !== me || me.dead || me.seq !== seq || me.round !== round || me.phase !== 'idle' || !me.view || me.view.status !== 'playing') return;
+      const shot = { n: seq, by: 'bot', side: 'black', sx: m.sx, vx: m.vx, vy: m.vy };
+      carromStartSim(me, shot);
+      me.roomRef.update({ shot });
+    }, Math.max(0, 1100 - (performance.now() - t0)));
+  });
+}
+
+// ══════════════ LOBBY ══════════════
+function carromCleanup() {
+  if (carromRoomsUnsub) { carromRoomsUnsub(); carromRoomsUnsub = null; }
+  if (CRS) {
+    if (CRS.raf) cancelAnimationFrame(CRS.raf);
+    if (CRS.unsub) CRS.unsub();
+    if (CRS.ro) { try { CRS.ro.disconnect(); } catch (e) {} }
+    if (CRS.bannerT) clearTimeout(CRS.bannerT);
+    CRS.dead = true;
+    CRS = null;
+    try { destroyVoiceBar(); } catch (e) {}
+  }
+}
+
+function renderCarromLobby(body, clubId, clubData) {
+  carromCleanup();
+  carromEnsureStyles();
+  body.innerHTML = `
+    <div style="padding:16px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+        <button class="btn-icon" id="carrom-back-btn"><i data-lucide="arrow-left"></i></button>
+        <strong style="font-size:15px">Carrom Rooms</strong>
+      </div>
+      <div class="cr-practice">
+        <div style="display:flex;align-items:center;gap:10px"><div class="cr-bot-av" style="width:38px;height:38px;font-size:20px">🤖</div>
+          <div><strong style="font-size:14px">Practice vs Bot</strong><div style="font-size:12px;color:var(--muted)">Play solo · pick a level</div></div></div>
+        <div class="cr-lv">
+          <button data-lv="easy">Easy</button><button data-lv="medium">Medium</button><button data-lv="hard">Hard</button>
+        </div>
+      </div>
+      <button class="btn-primary" id="carrom-create-room-btn" style="margin-bottom:14px">+ Create Online Room</button>
+      <div id="carrom-room-list"><div class="loading-spinner">Loading rooms…</div></div>
+    </div>`;
+  if (window.lucide) lucide.createIcons();
+  document.getElementById('carrom-back-btn').addEventListener('click', () => renderClubGames(body, clubId, clubData));
+  document.getElementById('carrom-create-room-btn').addEventListener('click', () => { carromAC(); createCarromRoom(clubId, body, clubData); });
+  body.querySelectorAll('.cr-lv button').forEach(b => b.addEventListener('click', () => {
+    carromAC(); openCarromRoom(clubId, 'local', body, clubData, false, { local: true, level: b.dataset.lv });
+  }));
+  const listEl = document.getElementById('carrom-room-list');
+  carromRoomsUnsub = db.collection('clubs').doc(clubId).collection('carromRooms')
+    .where('status', 'in', ['waiting', 'playing'])
+    .onSnapshot(snap => {
+      const rooms = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+      if (!rooms.length) { listEl.innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted)">No active rooms. Start one and invite a friend.</div>'; return; }
+      listEl.innerHTML = '';
+      rooms.forEach(r => {
+        const players = r.players || [];
+        const inRoom = players.some(p => p.uid === currentUser.uid);
+        const full = players.length >= 2;
+        const canDelete = r.host === currentUser.uid || (clubData && clubData.createdBy === currentUser.uid) || isCurrentUserAdmin();
+        const card = document.createElement('div');
+        card.style.cssText = 'display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;background:var(--surface2)';
+        card.innerHTML = `
+          <div class="cr-mini-board"></div>
+          <div style="flex:1;min-width:0">
+            <strong style="font-size:14px">${escHtml(r.hostName || 'Room')}'s room</strong>
+            <div style="font-size:12px;color:var(--muted)">${players.length}/2 players · ${r.status === 'playing' ? 'In progress' : 'Waiting for a friend'}</div>
+          </div>
+          <div style="display:flex;gap:6px">
+            ${!inRoom && full ? `<button class="btn-sm crm-watch" data-id="${r.id}" title="Watch" style="padding:6px 9px">👀</button>` : ''}
+            ${canDelete ? `<button class="btn-sm crm-del" data-id="${r.id}" title="Delete room" style="padding:6px 9px;color:#ff4444;border-color:#ff444055">🗑️</button>` : ''}
+            <button class="btn-sm crm-join" data-id="${r.id}" ${full && !inRoom ? 'disabled style="opacity:.5"' : ''}>${inRoom ? 'Resume' : full ? 'Full' : 'Join'}</button>
+          </div>`;
+        listEl.appendChild(card);
+      });
+      listEl.querySelectorAll('.crm-join').forEach(b => b.addEventListener('click', () => { if (!b.disabled) { carromAC(); joinCarromRoom(clubId, b.dataset.id, body, clubData); } }));
+      listEl.querySelectorAll('.crm-watch').forEach(b => b.addEventListener('click', () => { carromAC(); openCarromRoom(clubId, b.dataset.id, body, clubData, true); }));
+      listEl.querySelectorAll('.crm-del').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); deleteCarromRoom(clubId, b.dataset.id); }));
+    }, e => { listEl.innerHTML = `<p style="color:var(--danger);padding:16px">${escHtml(e.message)}</p>`; });
+}
+
+async function deleteCarromRoom(clubId, roomId) {
+  if (!confirm('Delete this room for everyone?')) return;
+  const roomRef = db.collection('clubs').doc(clubId).collection('carromRooms').doc(roomId);
+  try {
+    for (const sub of ['voice', 'voiceSignals']) {
+      try { const s = await roomRef.collection(sub).get(); await Promise.all(s.docs.map(d => d.ref.delete().catch(() => {}))); } catch (e) {}
+    }
+    await roomRef.delete();
+    if (typeof toast === 'function') toast('Room deleted', 'info');
+  } catch (e) {
+    if (typeof toast === 'function') toast("Couldn't delete room: " + (e.code === 'permission-denied' ? 'permission denied by server rules' : 'try again'), 'error');
+  }
+}
+
+async function createCarromRoom(clubId, body, clubData) {
+  const myName = currentUserData.name || currentUser.displayName || 'Player';
+  const roomRef = db.collection('clubs').doc(clubId).collection('carromRooms').doc();
+  const init = carromInitialState();
+  await roomRef.set({
+    host: currentUser.uid, hostName: myName, status: 'waiting',
+    players: [{ uid: currentUser.uid, name: myName, pic: currentUserData.profilePic || '', side: 'white' }],
+    round: 1, seq: 0, pos: init.pos, alive: init.alive,
+    turn: currentUser.uid, turnSide: 'white', queen: { state: 'board', by: null },
+    shot: null, winner: null, misses: {}, lastEvent: null,
+    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  });
+  openCarromRoom(clubId, roomRef.id, body, clubData, false);
+}
+
+async function joinCarromRoom(clubId, roomId, body, clubData) {
+  const roomRef = db.collection('clubs').doc(clubId).collection('carromRooms').doc(roomId);
+  try {
+    await db.runTransaction(async tx => {
+      const snap = await tx.get(roomRef);
+      if (!snap.exists) throw new Error('Room no longer exists');
+      const data = snap.data(), players = data.players || [];
+      if (players.some(p => p.uid === currentUser.uid)) return;
+      if (players.length >= 2) throw new Error('This room is full. Create your own room instead.');
+      players.push({ uid: currentUser.uid, name: currentUserData.name || currentUser.displayName || 'Player', pic: currentUserData.profilePic || '', side: 'black' });
+      tx.update(roomRef, { players, status: 'playing' });
+    });
+    openCarromRoom(clubId, roomId, body, clubData, false);
+  } catch (e) { typeof toast === 'function' ? toast(e.message, 'error') : alert(e.message); }
+}
+
+// ══════════════ ROOM ══════════════
+function openCarromRoom(clubId, roomId, body, clubData, isSpectator, opts) {
+  carromCleanup();
+  carromEnsureStyles();
+  const local = !!(opts && opts.local);
+  const roomRef = local
+    ? carromMakeLocalRoom(opts.level, currentUser.uid, currentUserData.name || currentUser.displayName || 'You', currentUserData.profilePic || '')
+    : db.collection('clubs').doc(clubId).collection('carromRooms').doc(roomId);
+  body.innerHTML = `
+    <div style="padding:12px 12px 16px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;max-width:600px;margin-left:auto;margin-right:auto">
+        <button class="btn-icon" id="carrom-leave-btn"><i data-lucide="arrow-left"></i></button>
+        <strong style="font-size:14px" id="carrom-room-title">${local ? 'Practice vs Bot' : 'Carrom'}</strong>
+        <div style="flex:1"></div>
+        ${isSpectator ? '' : '<button class="btn-icon" id="carrom-resign-btn" title="Resign"><i data-lucide="flag"></i></button>'}
+        <button class="btn-icon" id="carrom-mute-btn" title="Sound"><i data-lucide="${carromMuted() ? 'volume-x' : 'volume-2'}"></i></button>
+        ${APP_FULLSCREEN_BTN_HTML}
+      </div>
+      <div id="carrom-voice-bar" style="max-width:600px;margin:0 auto 8px"></div>
+      <div id="carrom-room-content">Loading…</div>
+    </div>`;
+  if (window.lucide) lucide.createIcons();
+
+  CRS = {
+    clubId, roomId, roomRef, body, clubData, isSpectator: !!isSpectator, local, level: local ? opts.level : null, botBusy: false,
+    myUid: currentUser.uid, mySide: null, flip: false,
+    sim: carromNewSim(), phase: 'idle', seq: -1, round: -1, room: null, view: null,
+    shot: null, pending: null, uiBuilt: false, strikerX: 500, aim: null, fx: [],
+    dirty: true, hudDirty: true, turnStart: performance.now(), lastTick: 0, lastTimerUi: 0,
+    shownEvent: -1, voiceStarted: false
+  };
+  const me = CRS;
+
+  document.getElementById('carrom-leave-btn').addEventListener('click', () => {
+    exitAppFullscreen();
+    carromCleanup();
+    renderCarromLobby(body, clubId, clubData);
+  });
+  const muteBtn = document.getElementById('carrom-mute-btn');
+  muteBtn.addEventListener('click', () => {
+    localStorage.setItem('carromSoundsMuted', carromMuted() ? '0' : '1');
+    muteBtn.innerHTML = `<i data-lucide="${carromMuted() ? 'volume-x' : 'volume-2'}"></i>`;
+    if (window.lucide) lucide.createIcons();
+    carromAC(); if (!carromMuted()) carromSound(1, 900);
+  });
+  const resignBtn = document.getElementById('carrom-resign-btn');
+  if (resignBtn) resignBtn.addEventListener('click', () => { if (confirm('Resign this game?')) carromResign(); });
+
+  me.unsub = roomRef.onSnapshot(snap => carromOnSnap(me, snap), err => {
+    const c = document.getElementById('carrom-room-content');
+    if (c) c.innerHTML = `<p style="padding:20px;color:var(--danger);text-align:center">${escHtml(err.message || 'Could not load room')}</p>`;
+  });
+}
+
+function carromRenderWaiting(room) {
+  const c = document.getElementById('carrom-room-content'); if (!c) return;
+  const players = room.players || [], isHost = room.host === currentUser.uid;
+  const t = document.getElementById('carrom-room-title'); if (t) t.textContent = `${room.hostName}'s room (${players.length}/2)`;
+  c.innerHTML = `
+    <div class="cr-wrap">
+      ${['white', 'black'].map(side => {
+        const p = players.find(x => x.side === side);
+        return `<div class="cr-card"><div class="cr-pip ${side === 'white' ? 'w' : 'b'}" style="width:18px;height:18px"></div>
+          ${p ? `${renderAvatarHtml(null, p.pic, 34)}<div><div class="cr-name">${escHtml(p.name)}</div><div class="cr-sub">${side === 'white' ? 'White coins · shoots first' : 'Black coins'}${p.uid === room.host ? ' · Host' : ''}</div></div>`
+              : `<div><div class="cr-name" style="opacity:.6">Waiting for a friend…</div><div class="cr-sub">Ask them to open Games → Carrom and join</div></div>`}
+        </div>`;
+      }).join('')}
+      <div class="cr-help">The game starts as soon as your friend joins.</div>
+      ${isHost ? `<button id="carrom-delete-room-btn" style="margin-top:6px;width:100%;padding:10px;border-radius:10px;border:1px solid #ff444055;background:#ff444018;color:#ff4444;font-weight:600;cursor:pointer">🗑️ Delete Room</button>` : ''}
+    </div>`;
+  const del = document.getElementById('carrom-delete-room-btn');
+  if (del) del.addEventListener('click', () => {
+    if (!confirm('Delete this room for everyone?')) return;
+    CRS && CRS.roomRef.delete().catch(() => { if (typeof toast === 'function') toast("Couldn't delete room", 'error'); });
+  });
+}
+
+// ── snapshot handling ──
+function carromOnSnap(me, snap) {
+  if (CRS !== me || me.dead) return;
+  const content = document.getElementById('carrom-room-content');
+  if (!snap.exists) {
+    if (me.raf) cancelAnimationFrame(me.raf); me.raf = null;
+    try { destroyVoiceBar(); } catch (e) {}
+    if (content) content.innerHTML = '<div style="padding:30px;text-align:center;color:var(--muted)">Room closed.</div>';
+    return;
+  }
+  const room = { id: snap.id, ...snap.data() };
+  me.room = room;
+  const players = room.players || [];
+  const mp = players.find(p => p.uid === me.myUid);
+  me.mySide = mp ? mp.side : null;
+  me.flip = me.mySide === 'black';
+  if (players.length < 2 || room.status === 'waiting') { carromRenderWaiting(room); return; }
+  if (!me.isSpectator && !me.local && !me.voiceStarted && me.mySide) {
+    me.voiceStarted = true;
+    initVoiceBar(document.getElementById('carrom-voice-bar'), me.roomRef, me.myUid,
+      currentUserData.name || currentUser.displayName || 'Player', currentUserData.profilePic || '');
+  }
+  if (!me.uiBuilt) carromBuildUI(me, room);
+  carromSync(me, room);
+}
+
+function carromViewFromRoom(room) {
+  return { turnUid: room.turn, turnSide: room.turnSide, status: room.status, winnerUid: room.winner || null, queen: room.queen || { state: 'board', by: null } };
+}
+
+function carromApplyRoom(me, room) {
+  carromLoadState(me.sim, room.pos, room.alive);
+  me.seq = room.seq; me.round = room.round; me.phase = 'idle'; me.shot = null; me.pending = null; me.fx = [];
+  me.view = carromViewFromRoom(room);
+  me.strikerX = 500; me.aim = null; me.turnStart = performance.now();
+  me.dirty = true; me.hudDirty = true;
+  const sl = document.getElementById('cr-slider'); if (sl) sl.value = 500;
+  if (room.lastEvent && room.lastEvent.seq === room.seq && me.shownEvent !== room.lastEvent.seq) {
+    me.shownEvent = room.lastEvent.seq; if (room.lastEvent.text) carromBanner(me, room.lastEvent.text);
+  }
+}
+
+function carromDiffers(me, room) {
+  const S = me.sim;
+  for (let i = 0; i < 19; i++) {
+    if ((room.alive[i] ? 1 : 0) !== S.alive[i]) return true;
+    if (S.alive[i] && (Math.abs(room.pos[i * 2] - S.x[i]) > 0.75 || Math.abs(room.pos[i * 2 + 1] - S.y[i]) > 0.75)) return true;
+  }
+  return false;
+}
+
+function carromSync(me, room) {
+  if (room.round !== me.round) carromApplyRoom(me, room);
+  else if (me.phase === 'idle') {
+    if (room.seq > me.seq || (room.seq === me.seq && !room.shot && carromDiffers(me, room))) carromApplyRoom(me, room);
+    else if (room.seq === me.seq) { me.view = carromViewFromRoom(room); me.hudDirty = true; }
+  } else if (room.seq > me.seq) { me.pending = room; }
+  if (me.phase === 'idle' && room.shot && room.shot.n === me.seq && room.seq === me.seq) carromStartSim(me, room.shot);
+  me.hudDirty = true; me.dirty = true;
+  carromUpdateStatic(me);
+  carromMaybeBot(me);
+}
+
+// ── shot simulation (identical on every phone) ──
+function carromStartSim(me, shot) {
+  const S = me.sim;
+  me.shot = { n: shot.n, by: shot.by, side: shot.side, sx: shot.sx, vx: shot.vx, vy: shot.vy,
+    aliveBefore: Array.from(S.alive).slice(0, 19),
+    queenState: me.view ? me.view.queen.state : 'board', queenBy: me.view ? me.view.queen.by : null };
+  S.alive[19] = 1; S.x[19] = shot.sx; S.y[19] = carromBaselineY(shot.side); S.vx[19] = shot.vx; S.vy[19] = shot.vy;
+  S.pocketed = []; S.strikerPocketed = false; S.steps = 0; S.ev = []; S.fx = []; S.moving = true;
+  me.phase = 'simulating'; me.acc = 0; me.aim = null; me.dirty = true;
+  carromSound(4);
+  carromUpdateStatic(me);
+}
+
+function carromFinishShot(me) {
+  const S = me.sim, shot = me.shot, n = shot.n;
+  for (let i = 0; i < 20; i++) { S.vx[i] = 0; S.vy[i] = 0; }
+  const out = carromResolve(S, { side: shot.side, queenState: shot.queenState, queenBy: shot.queenBy, aliveBefore: shot.aliveBefore });
+  const players = me.room.players || [];
+  const next = out.keep ? shot.side : (shot.side === 'white' ? 'black' : 'white');
+  const nextP = players.find(p => p.side === next) || players[0];
+  const winP = out.winnerSide ? players.find(p => p.side === out.winnerSide) : null;
+  const upd = {
+    seq: n + 1, pos: out.pos, alive: out.alive, queen: out.queen, shot: null,
+    turn: nextP.uid, turnSide: nextP.side,
+    status: winP ? 'finished' : 'playing', winner: winP ? winP.uid : null,
+    lastEvent: { seq: n + 1, text: out.msg || '' }
+  };
+  carromLoadState(S, out.pos, out.alive);          // snap to resolved state (adds returned coins)
+  me.seq = n + 1; me.phase = 'idle'; me.shot = null; me.strikerX = 500; me.aim = null;
+  me.view = { turnUid: upd.turn, turnSide: upd.turnSide, status: upd.status, winnerUid: upd.winner, queen: out.queen };
+  me.turnStart = performance.now(); me.dirty = true; me.hudDirty = true;
+  me.shownEvent = n + 1; if (out.msg) carromBanner(me, out.msg);
+  const sl = document.getElementById('cr-slider'); if (sl) sl.value = 500;
+  if (!me.isSpectator) {
+    const delay = (me.local || shot.by === me.myUid) ? 0 : 1800;     // shooter commits first; the other phone is a safety net
+    const round = me.round;
+    setTimeout(() => carromCommit(me, n, round, upd), delay);
+  }
+  if (me.room) carromSync(me, me.room);               // reconcile with any newer server state
+}
+
+function carromCommit(me, n, round, upd) {
+  if (CRS !== me || me.dead) return;
+  carromRunTx(me, async tx => {
+    const snap = await tx.get(me.roomRef);
+    if (!snap.exists) return;
+    const d = snap.data();
+    if (d.seq !== n || d.round !== round) return;     // already committed by the other phone
+    tx.update(me.roomRef, upd);
+  }).catch(e => console.warn('carrom commit failed', e));
+}
+
+function carromRematch() {
+  const me = CRS; if (!me || me.isSpectator) return;
+  const init = carromInitialState();
+  carromRunTx(me, async tx => {
+    const snap = await tx.get(me.roomRef); if (!snap.exists) return;
+    const d = snap.data(); if (d.status !== 'finished') return;
+    const white = (d.players || []).find(p => p.side === 'white');
+    tx.update(me.roomRef, { status: 'playing', round: (d.round || 1) + 1, seq: 0, pos: init.pos, alive: init.alive,
+      turn: white.uid, turnSide: 'white', queen: { state: 'board', by: null }, shot: null, winner: null, misses: {}, lastEvent: null });
+  }).catch(() => {});
+}
+
+function carromResign() {
+  const me = CRS; if (!me || me.isSpectator) return;
+  carromRunTx(me, async tx => {
+    const snap = await tx.get(me.roomRef); if (!snap.exists) return;
+    const d = snap.data(); if (d.status !== 'playing') return;
+    const other = (d.players || []).find(p => p.uid !== me.myUid);
+    tx.update(me.roomRef, { status: 'finished', winner: other ? other.uid : null, lastEvent: { seq: d.seq, text: 'Opponent resigned' } });
+  }).catch(() => {});
+}
+
+function carromSkipTurn(me, forUid) {
+  const seq = me.seq, round = me.round;
+  carromRunTx(me, async tx => {
+    const snap = await tx.get(me.roomRef); if (!snap.exists) return;
+    const d = snap.data();
+    if (d.seq !== seq || d.round !== round || d.shot || d.status !== 'playing' || d.turn !== forUid) return;
+    const misses = Object.assign({}, d.misses || {}); misses[forUid] = (misses[forUid] || 0) + 1;
+    const other = (d.players || []).find(p => p.uid !== forUid);
+    const upd = { seq: d.seq + 1, misses, lastEvent: { seq: d.seq + 1, text: 'Turn skipped (too slow)' } };
+    if (misses[forUid] >= 3) { upd.status = 'finished'; upd.winner = other.uid; upd.lastEvent.text = 'Forfeit: 3 missed turns'; }
+    else { upd.turn = other.uid; upd.turnSide = other.side; }
+    tx.update(me.roomRef, upd);
+  }).catch(() => {});
+}
+
+// ══════════════ UI BUILD / LAYOUT ══════════════
+function carromBuildUI(me, room) {
+  me.uiBuilt = true;
+  const c = document.getElementById('carrom-room-content');
+  const t = document.getElementById('carrom-room-title'); if (t) t.textContent = me.local ? 'Practice vs Bot' : 'Carrom';
+  c.innerHTML = `
+    <div class="cr-wrap">
+      <div class="cr-card" id="cr-card-top"></div>
+      <div class="cr-board-wrap" id="cr-board-wrap">
+        <canvas id="cr-canvas"></canvas>
+        <div class="cr-banner" id="cr-banner"></div>
+        <div class="cr-over" id="cr-over"></div>
+      </div>
+      <div class="cr-card" id="cr-card-bot"></div>
+      <div class="cr-controls">
+        <div class="cr-status" id="cr-status"></div>
+        <div class="cr-slider-row"><span>Striker</span><input type="range" class="cr-slider" id="cr-slider" min="0" max="1000" value="500"><span id="cr-slider-hint"></span></div>
+        <div class="cr-help">Slide to place the striker, then drag back anywhere on the board and release to shoot.</div>
+      </div>
+    </div>`;
+  me.canvas = document.getElementById('cr-canvas');
+  me.ctx = me.canvas.getContext('2d', { alpha: false });
+  const slider = document.getElementById('cr-slider');
+  slider.addEventListener('input', () => {
+    const t = slider.value / 1000, w = CRC.BASE_X1 - CRC.BASE_X0;
+    me.strikerX = me.flip ? CRC.BASE_X1 - t * w : CRC.BASE_X0 + t * w;
+    me.dirty = true; carromAC();
+  });
+  me.canvas.addEventListener('pointerdown', e => carromPtrDown(me, e));
+  me.canvas.addEventListener('pointermove', e => carromPtrMove(me, e));
+  me.canvas.addEventListener('pointerup', e => carromPtrUp(me, e, false));
+  me.canvas.addEventListener('pointercancel', e => carromPtrUp(me, e, true));
+  carromLayout(me);
+  me.ro = new ResizeObserver(() => carromLayout(me));
+  me.ro.observe(document.getElementById('cr-board-wrap').parentElement.parentElement);
+  me.lastTick = performance.now();
+  me.raf = requestAnimationFrame(t => carromLoop(me, t));
+}
+
+function carromLayout(me) {
+  const wrap = document.getElementById('cr-board-wrap'); if (!wrap || !me.canvas) return;
+  const host = wrap.parentElement;                         // .cr-wrap
+  const avail = (host.parentElement || host).clientWidth || 360;
+  const vh = window.innerHeight || 700;
+  // laptop / tablet landscape / phone landscape: board on the left, players + controls on the right
+  const wide = avail >= 860 || (avail >= 560 && avail > vh * 1.3);
+  host.classList.toggle('cr-wide', wide);
+  const size = wide
+    ? Math.max(220, Math.min(avail * 0.6, 720, vh - 120))
+    : Math.max(250, Math.min(avail, 600, vh - 330 > 250 ? vh - 330 : 250));
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  me.cssSize = Math.floor(size); me.dpr = dpr; me.px = Math.round(me.cssSize * dpr);
+  me.scale = me.px / (CRC.SIZE + 2 * CRC.FRAME);
+  me.canvas.style.width = me.cssSize + 'px'; me.canvas.style.height = me.cssSize + 'px';
+  me.canvas.width = me.px; me.canvas.height = me.px;
+  me.boardImg = carromRenderBoard(me.px, me.scale);
+  me.spr = {
+    w: carromSprite('w', CRC.R_COIN * me.scale), b: carromSprite('b', CRC.R_COIN * me.scale),
+    q: carromSprite('q', CRC.R_COIN * me.scale), s: carromSprite('s', CRC.R_STR * me.scale),
+    sx: carromSprite('sx', CRC.R_STR * me.scale)
+  };
+  me.dirty = true;
+}
+
+// ══════════════ BOARD RENDERING (pre-rendered once) ══════════════
+function carromRenderBoard(px, k) {
+  const cv = document.createElement('canvas'); cv.width = px; cv.height = px;
+  const g = cv.getContext('2d'), F = CRC.FRAME, L = CRC.SIZE, TOT = L + 2 * F;
+  let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  g.setTransform(k, 0, 0, k, 0, 0);
+  // wooden frame
+  let gr = g.createLinearGradient(0, 0, TOT, TOT);
+  gr.addColorStop(0, '#74401f'); gr.addColorStop(0.5, '#532b12'); gr.addColorStop(1, '#6a381a');
+  g.fillStyle = gr; g.beginPath(); g.roundRect ? g.roundRect(0, 0, TOT, TOT, 46) : g.rect(0, 0, TOT, TOT); g.fill();
+  g.save(); g.beginPath(); g.roundRect ? g.roundRect(0, 0, TOT, TOT, 46) : g.rect(0, 0, TOT, TOT); g.clip();
+  for (let i = 0; i < 160; i++) {                                  // wood grain
+    const y = rnd() * TOT, x = rnd() * TOT, len = 160 + rnd() * 600, horiz = (i % 2 === 0);
+    g.strokeStyle = rnd() > 0.5 ? 'rgba(30,12,3,' + (0.07 + rnd() * 0.12) + ')' : 'rgba(206,140,80,' + (0.05 + rnd() * 0.08) + ')';
+    g.lineWidth = 0.8 + rnd() * 2.2; g.beginPath();
+    if (horiz) { g.moveTo(x - len / 2, y); g.bezierCurveTo(x - len / 4, y + 5, x + len / 4, y - 5, x + len / 2, y + 2); }
+    else { g.moveTo(x, y - len / 2); g.bezierCurveTo(x + 5, y - len / 4, x - 5, y + len / 4, x + 2, y + len / 2); }
+    g.stroke();
+  }
+  g.restore();
+  g.strokeStyle = 'rgba(255,220,170,.35)'; g.lineWidth = 3; g.beginPath(); g.roundRect ? g.roundRect(3, 3, TOT - 6, TOT - 6, 44) : g.rect(3, 3, TOT - 6, TOT - 6); g.stroke();
+  g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 3; g.beginPath(); g.roundRect ? g.roundRect(F - 30, F - 30, L + 60, L + 60, 10) : g.rect(F - 30, F - 30, L + 60, L + 60); g.stroke();
+  // cushion rail
+  g.fillStyle = '#2f1a0c'; g.fillRect(F - 22, F - 22, L + 44, L + 44);
+  g.strokeStyle = 'rgba(255,200,140,.28)'; g.lineWidth = 2; g.strokeRect(F - 21, F - 21, L + 42, L + 42);
+  // playing surface
+  g.save(); g.translate(F, F);
+  gr = g.createLinearGradient(0, 0, L, L);
+  gr.addColorStop(0, '#f0d9a2'); gr.addColorStop(0.55, '#e4c487'); gr.addColorStop(1, '#d9b57a');
+  g.fillStyle = gr; g.fillRect(0, 0, L, L);
+  for (let i = 0; i < 120; i++) {                                  // plywood grain
+    const y = rnd() * L, x = rnd() * L, len = 200 + rnd() * 500;
+    g.strokeStyle = 'rgba(150,100,40,' + (0.03 + rnd() * 0.05) + ')'; g.lineWidth = 0.6 + rnd() * 1.4;
+    g.beginPath(); g.moveTo(x - len / 2, y); g.bezierCurveTo(x - len / 4, y + 3, x + len / 4, y - 3, x + len / 2, y + 1); g.stroke();
+  }
+  for (let i = 0; i < 260; i++) { g.fillStyle = 'rgba(120,80,30,' + (0.03 + rnd() * 0.05) + ')'; g.fillRect(rnd() * L, rnd() * L, 1.5, 1.5); }
+  const vg = g.createRadialGradient(L / 2, L / 2, L * 0.35, L / 2, L / 2, L * 0.78);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(70,35,5,.28)'); g.fillStyle = vg; g.fillRect(0, 0, L, L);
+
+  const ink = '#2a1a0d', red = '#b3261e';
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  g.strokeStyle = ink; g.lineWidth = 3; g.strokeRect(34, 34, L - 68, L - 68);          // outer border line
+  // baselines (two lines + circles at the corners)
+  const lo = 145, hi = L - 145, rs = CRC.R_STR;
+  g.lineWidth = 2.6;
+  [[lo, 0], [hi, 0]].forEach(([v]) => {
+    [-rs, rs].forEach(o => {
+      g.beginPath(); g.moveTo(lo, v + o); g.lineTo(hi, v + o); g.stroke();   // horizontal baselines (top/bottom)
+      g.beginPath(); g.moveTo(v + o, lo); g.lineTo(v + o, hi); g.stroke();   // vertical baselines (left/right)
+    });
+  });
+  [[lo, lo], [hi, lo], [lo, hi], [hi, hi]].forEach(([cx, cy]) => {
+    g.fillStyle = '#f2dcae'; g.beginPath(); g.arc(cx, cy, rs, 0, 7); g.fill();
+    g.strokeStyle = ink; g.lineWidth = 2.6; g.beginPath(); g.arc(cx, cy, rs, 0, 7); g.stroke();
+    g.strokeStyle = red; g.lineWidth = 5; g.beginPath(); g.arc(cx, cy, rs - 8, 0, 7); g.stroke();
+  });
+  // centre ornament
+  const c = L / 2;
+  g.strokeStyle = ink; g.lineWidth = 3.2; g.beginPath(); g.arc(c, c, 122, 0, 7); g.stroke();
+  g.lineWidth = 1.4; g.beginPath(); g.arc(c, c, 113, 0, 7); g.stroke();
+  for (let i = 0; i < 12; i++) {                                                       // petal ring
+    g.save(); g.translate(c, c); g.rotate(i * Math.PI / 6);
+    g.strokeStyle = i % 2 ? ink : red; g.lineWidth = 2;
+    g.beginPath(); g.ellipse(0, -92, 7, 17, 0, 0, 7); g.stroke(); g.restore();
+  }
+  g.strokeStyle = ink; g.lineWidth = 2.4; g.beginPath(); g.arc(c, c, 66, 0, 7); g.stroke();
+  g.strokeStyle = red; g.lineWidth = 5; g.beginPath(); g.arc(c, c, 46, 0, 7); g.stroke();
+  g.fillStyle = 'rgba(179,38,30,.16)'; g.beginPath(); g.arc(c, c, 40, 0, 7); g.fill();
+  g.fillStyle = red; g.beginPath(); g.arc(c, c, 10, 0, 7); g.fill();
+  // corner arcs + arrows toward each pocket
+  [[0, 0, 0], [L, 0, 90], [L, L, 180], [0, L, 270]].forEach(([x, y, deg]) => {
+    g.save(); g.translate(x, y); g.rotate(deg * Math.PI / 180);
+    g.strokeStyle = ink; g.lineWidth = 2.6;
+    g.beginPath(); g.arc(0, 0, 100, 0.14, Math.PI / 2 - 0.14); g.stroke();
+    g.strokeStyle = red; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 90, 0.22, Math.PI / 2 - 0.22); g.stroke();
+    g.strokeStyle = ink; g.lineWidth = 3; g.beginPath(); g.moveTo(112, 112); g.lineTo(66, 66); g.stroke();
+    g.fillStyle = ink; g.beginPath(); g.moveTo(54, 54); g.lineTo(76, 62); g.lineTo(62, 76); g.closePath(); g.fill();
+    g.restore();
+  });
+  // edge shading for depth
+  const sh = g.createLinearGradient(0, 0, 0, 40); sh.addColorStop(0, 'rgba(40,20,5,.35)'); sh.addColorStop(1, 'rgba(40,20,5,0)');
+  g.fillStyle = sh; g.fillRect(0, 0, L, 40);
+  const sh2 = g.createLinearGradient(0, 0, 40, 0); sh2.addColorStop(0, 'rgba(40,20,5,.3)'); sh2.addColorStop(1, 'rgba(40,20,5,0)');
+  g.fillStyle = sh2; g.fillRect(0, 0, 40, L);
+  // pockets
+  CRC.POCKETS.forEach(([x, y]) => {
+    g.fillStyle = '#b08a3c'; g.beginPath(); g.arc(x, y, CRC.PCK_R + 6, 0, 7); g.fill();
+    const pg = g.createRadialGradient(x, y, 4, x, y, CRC.PCK_R);
+    pg.addColorStop(0, '#000'); pg.addColorStop(0.7, '#0b0705'); pg.addColorStop(1, '#2a1b10');
+    g.fillStyle = pg; g.beginPath(); g.arc(x, y, CRC.PCK_R, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(255,230,170,.35)'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, CRC.PCK_R + 5, 0.1, Math.PI / 2 - 0.1); g.stroke();
+  });
+  g.restore();
+  return cv;
+}
+
+function carromSprite(kind, r) {
+  const pad = 3, d = Math.ceil(r * 2 + pad * 2);
+  const cv = document.createElement('canvas'); cv.width = d; cv.height = d;
+  const g = cv.getContext('2d'), c = d / 2;
+  const pal = {
+    w: ['#fffdf6', '#efe2c4', '#bca67a'], b: ['#5d5d63', '#232327', '#0a0a0c'],
+    q: ['#ff8070', '#d12e2b', '#7a1010'], s: ['#f3fffc', '#a9e3db', '#5aa9a0'], sx: ['#ffd9d6', '#ef7f78', '#a52a24']
+  }[kind];
+  const gr = g.createRadialGradient(c - r * 0.3, c - r * 0.35, r * 0.1, c, c, r);
+  gr.addColorStop(0, pal[0]); gr.addColorStop(0.62, pal[1]); gr.addColorStop(1, pal[2]);
+  g.fillStyle = gr; g.beginPath(); g.arc(c, c, r, 0, 7); g.fill();
+  g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = Math.max(1, r * 0.07); g.beginPath(); g.arc(c, c, r - 0.5, 0, 7); g.stroke();
+  const groove = kind === 'b' ? 'rgba(255,255,255,.18)' : 'rgba(80,50,20,.35)';
+  g.strokeStyle = groove; g.lineWidth = Math.max(1, r * 0.06);
+  g.beginPath(); g.arc(c, c, r * 0.72, 0, 7); g.stroke();
+  g.beginPath(); g.arc(c, c, r * 0.4, 0, 7); g.stroke();
+  if (kind === 's' || kind === 'sx') {
+    g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(c, c, r * 0.2, 0, 7); g.fill();
+  } else {
+    g.fillStyle = groove;
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; g.beginPath(); g.arc(c + Math.cos(a) * r * 0.56, c + Math.sin(a) * r * 0.56, r * 0.05, 0, 7); g.fill(); }
+  }
+  g.fillStyle = 'rgba(255,255,255,' + (kind === 'b' ? 0.28 : 0.55) + ')';
+  g.beginPath(); g.ellipse(c - r * 0.32, c - r * 0.4, r * 0.3, r * 0.17, -0.7, 0, 7); g.fill();
+  return cv;
+}
+
+// ══════════════ MAIN LOOP ══════════════
+function carromLoop(me, now) {
+  if (CRS !== me || me.dead) return;
+  if (!document.getElementById('cr-canvas')) { carromCleanup(); return; }
+  const dt = Math.min(0.05, (now - me.lastTick) / 1000); me.lastTick = now;
+  if (me.phase === 'simulating') {
+    me.acc += dt;
+    let guard = 0;
+    while (me.acc >= CRC.DT && guard++ < 12) {
+      me.acc -= CRC.DT; carromStep(me.sim);
+      if (!me.sim.moving || me.sim.steps >= CRC.MAX_STEPS) { carromFinishShot(me); break; }
+    }
+    const S = me.sim;
+    if (S.fx.length) { for (let i = 0; i < S.fx.length; i += 5) me.fx.push({ id: S.fx[i], x0: S.fx[i + 1], y0: S.fx[i + 2], x1: S.fx[i + 3], y1: S.fx[i + 4], t: 0 }); S.fx.length = 0; me.hudDirty = true; if (navigator.vibrate) { try { navigator.vibrate(14); } catch (e) {} } }
+    if (S.ev.length) {
+      let played = 0;
+      for (let i = 0; i < S.ev.length && played < 4; i += 2) { carromSound(S.ev[i], S.ev[i + 1]); played++; }
+      S.ev.length = 0;
+    }
+    me.dirty = true;
+  }
+  if (me.fx.length) { for (const f of me.fx) f.t += dt / 0.32; me.fx = me.fx.filter(f => f.t < 1); me.dirty = true; }
+  if (now - me.lastTimerUi > 200) { me.lastTimerUi = now; carromTimerTick(me, now); }
+  if (me.hudDirty) { me.hudDirty = false; carromRenderHud(me); }
+  if (me.dirty) { me.dirty = false; carromDraw(me); }
+  me.raf = requestAnimationFrame(t => carromLoop(me, t));
+}
+
+function carromToPx(me, x, y) {
+  const k = me.scale, F = CRC.FRAME;
+  let px = (x + F) * k, py = (y + F) * k;
+  if (me.flip) { px = me.px - px; py = me.px - py; }
+  return [px, py];
+}
+
+function carromDraw(me) {
+  const g = me.ctx, W = me.px, S = me.sim, k = me.scale;
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  if (me.flip) { g.save(); g.translate(W, W); g.rotate(Math.PI); g.drawImage(me.boardImg, 0, 0); g.restore(); }
+  else g.drawImage(me.boardImg, 0, 0);
+  // soft overhead light (not rotated, so lighting looks the same for both players)
+  const lg = g.createLinearGradient(0, 0, W, W); lg.addColorStop(0, 'rgba(255,255,255,.10)'); lg.addColorStop(0.5, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(0,0,0,.10)');
+  g.fillStyle = lg; g.fillRect(0, 0, W, W);
+
+  const v = me.view, myTurn = carromCanAim(me);
+  // highlight my baseline when it's my turn
+  if (myTurn) {
+    const y = carromBaselineY(me.mySide), [ax, ay] = carromToPx(me, CRC.BASE_X0, y - CRC.R_STR), [bx, by] = carromToPx(me, CRC.BASE_X1, y + CRC.R_STR);
+    g.fillStyle = 'rgba(240,185,77,.20)'; g.fillRect(Math.min(ax, bx), Math.min(ay, by), Math.abs(bx - ax), Math.abs(by - ay));
+  }
+  const rC = CRC.R_COIN * k, offs = rC * 0.22;
+  const drawPiece = (spr, px, py, r, a) => {
+    if (a !== undefined) g.globalAlpha = a;
+    g.fillStyle = 'rgba(25,10,0,.30)'; g.beginPath(); g.arc(px + offs, py + offs * 1.35, r * 0.98, 0, 7); g.fill();
+    g.drawImage(spr, px - spr.width / 2, py - spr.height / 2);
+    if (a !== undefined) g.globalAlpha = 1;
+  };
+  for (let i = 0; i < 19; i++) {
+    if (!S.alive[i]) continue;
+    const [px, py] = carromToPx(me, S.x[i], S.y[i]);
+    drawPiece(i === 0 ? me.spr.q : i <= 9 ? me.spr.w : me.spr.b, px, py, rC);
+  }
+  // striker
+  let sxL = null, syL = null, blocked = false;
+  if (S.alive[19]) { sxL = S.x[19]; syL = S.y[19]; }
+  else if (v && v.status === 'playing') {
+    const side = v.turnSide; syL = carromBaselineY(side);
+    if (myTurn) { sxL = me.strikerX; blocked = carromBlocked(S, sxL, syL, -1); } else sxL = 500;
+  }
+  if (sxL !== null) {
+    const [px, py] = carromToPx(me, sxL, syL);
+    drawPiece(blocked ? me.spr.sx : me.spr.s, px, py, CRC.R_STR * k);
+  }
+  // pocket drop animation
+  for (const f of me.fx) {
+    const e = f.t * f.t, x = f.x0 + (f.x1 - f.x0) * Math.min(1, f.t * 1.2), y = f.y0 + (f.y1 - f.y0) * Math.min(1, f.t * 1.2);
+    const [px, py] = carromToPx(me, x, y);
+    const spr = f.id === 19 ? me.spr.s : f.id === 0 ? me.spr.q : f.id <= 9 ? me.spr.w : me.spr.b;
+    const sc = Math.max(0.05, 1 - e);
+    g.globalAlpha = Math.max(0, 1 - e * 0.9);
+    g.drawImage(spr, px - spr.width * sc / 2, py - spr.height * sc / 2, spr.width * sc, spr.height * sc);
+    g.globalAlpha = 1;
+  }
+  // aim guide
+  if (me.aim && myTurn) carromDrawAim(me, g, sxL, syL);
+}
+
+function carromAimVec(me) {
+  const a = me.aim; if (!a) return null;
+  const dx = a.x - a.x0, dy = a.y - a.y0, len = Math.sqrt(dx * dx + dy * dy);
+  const MAXD = 300;
+  if (len < 4) return { len, power: 0, ux: 0, uy: 0 };
+  return { len, power: Math.min(1, len / MAXD), ux: -dx / len, uy: -dy / len };
+}
+
+function carromDrawAim(me, g, sxL, syL) {
+  const av = carromAimVec(me); if (!av || av.power < 0.02) return;
+  const k = me.scale, S = me.sim;
+  const [sx, sy] = carromToPx(me, sxL, syL);
+  const ray = carromRay(S, sxL, syL, av.ux, av.uy);
+  const [ex, ey] = carromToPx(me, ray.x, ray.y);
+  g.save();
+  g.lineCap = 'round';
+  g.setLineDash([7 * me.dpr, 9 * me.dpr]); g.lineWidth = 2.4 * me.dpr; g.strokeStyle = 'rgba(255,255,255,.92)';
+  g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 3 * me.dpr;
+  g.beginPath(); g.moveTo(sx, sy); g.lineTo(ex, ey); g.stroke();
+  g.setLineDash([]); g.shadowBlur = 0;
+  g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 2 * me.dpr;
+  g.beginPath(); g.arc(ex, ey, CRC.R_STR * k, 0, 7); g.stroke();                   // ghost striker at contact
+  if (ray.kind === 'coin') {
+    const cx = S.x[ray.id], cy = S.y[ray.id];
+    let nx = cx - ray.x, ny = cy - ray.y; const nl = Math.sqrt(nx * nx + ny * ny) || 1; nx /= nl; ny /= nl;
+    const [c1x, c1y] = carromToPx(me, cx, cy), [c2x, c2y] = carromToPx(me, cx + nx * 130, cy + ny * 130);
+    g.setLineDash([5 * me.dpr, 6 * me.dpr]); g.strokeStyle = 'rgba(255,196,90,.95)'; g.lineWidth = 2.2 * me.dpr;
+    g.beginPath(); g.moveTo(c1x, c1y); g.lineTo(c2x, c2y); g.stroke();
+  }
+  g.setLineDash([]);
+  // slingshot band + power ring
+  const [px0, py0] = carromToPx(me, sxL - av.ux * av.power * 120, syL - av.uy * av.power * 120);
+  const col = av.power < 0.5 ? '#7bdc8a' : av.power < 0.8 ? '#f0b94d' : '#ef5350';
+  g.strokeStyle = col; g.lineWidth = 6 * me.dpr; g.globalAlpha = 0.85;
+  g.beginPath(); g.moveTo(sx, sy); g.lineTo(px0, py0); g.stroke(); g.globalAlpha = 1;
+  g.lineWidth = 4 * me.dpr; g.beginPath(); g.arc(sx, sy, CRC.R_STR * k * 1.45, -Math.PI / 2, -Math.PI / 2 + av.power * Math.PI * 2); g.stroke();
+  g.restore();
+}
+
+// ══════════════ INPUT ══════════════
+function carromCanAim(me) {
+  const r = me.room, v = me.view;
+  return !!(r && v && !me.isSpectator && me.phase === 'idle' && v.status === 'playing' && v.turnUid === me.myUid && me.seq === r.seq && !r.shot);
+}
+function carromPtrLogical(me, e) {
+  const rect = me.canvas.getBoundingClientRect();
+  let px = (e.clientX - rect.left) / rect.width, py = (e.clientY - rect.top) / rect.height;
+  if (me.flip) { px = 1 - px; py = 1 - py; }
+  const T = CRC.SIZE + 2 * CRC.FRAME;
+  return { x: px * T - CRC.FRAME, y: py * T - CRC.FRAME };
+}
+function carromPtrDown(me, e) {
+  carromAC();
+  if (!carromCanAim(me)) return;
+  e.preventDefault();
+  try { me.canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  const p = carromPtrLogical(me, e);
+  me.aim = { x0: p.x, y0: p.y, x: p.x, y: p.y, id: e.pointerId };
+  me.dirty = true;
+}
+function carromPtrMove(me, e) {
+  if (!me.aim || e.pointerId !== me.aim.id) return;
+  const p = carromPtrLogical(me, e); me.aim.x = p.x; me.aim.y = p.y; me.dirty = true;
+}
+function carromPtrUp(me, e, cancel) {
+  if (!me.aim || e.pointerId !== me.aim.id) return;
+  const p = carromPtrLogical(me, e); me.aim.x = p.x; me.aim.y = p.y;
+  const av = carromAimVec(me); me.aim = null; me.dirty = true;
+  if (cancel || !av || av.power < 0.07 || !carromCanAim(me)) return;
+  carromFire(me, av);
+}
+function carromFire(me, av) {
+  const side = me.mySide;
+  const sx = carromFreeX(me.sim, me.strikerX, side);
+  const power = av.power, speed = CRC.VMIN + (CRC.VMAX - CRC.VMIN) * Math.pow(power, 1.25);
+  const shot = { n: me.seq, by: me.myUid, side, sx, vx: av.ux * speed, vy: av.uy * speed };
+  carromStartSim(me, shot);                                     // start instantly (no waiting for the network)
+  me.roomRef.update({ shot, ['misses.' + me.myUid]: 0 }).catch(err => {
+    console.warn('carrom shot write failed', err);
+    if (typeof toast === 'function') toast("Shot couldn't be sent. Check your connection.", 'error');
+    if (me.room) carromApplyRoom(me, me.room);
+  });
+}
+
+// ══════════════ HUD ══════════════
+function carromBanner(me, text) {
+  const el = document.getElementById('cr-banner'); if (!el) return;
+  el.textContent = text; el.classList.add('show');
+  clearTimeout(me.bannerT); me.bannerT = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function carromUpdateStatic(me) {
+  const hint = document.getElementById('cr-slider-hint'); if (hint) hint.textContent = '';
+}
+
+function carromPlayersView(me) {
+  const players = (me.room && me.room.players) || [];
+  const mine = players.find(p => p.uid === me.myUid);
+  const bottom = mine || players.find(p => p.side === 'white') || players[0];
+  const top = players.find(p => p !== bottom);
+  return { top, bottom };
+}
+
+function carromRenderHud(me) {
+  const { top, bottom } = carromPlayersView(me); if (!top || !bottom || !me.view) return;
+  const v = me.view, S = me.sim;
+  const card = (p, id) => {
+    const ids = []; for (let i = 1; i < 19; i++) if (carromSideOf(i) === p.side) ids.push(i);
+    const left = ids.filter(i => S.alive[i]).length;
+    const pips = ids.map(i => `<span class="cr-pip ${p.side === 'white' ? 'w' : 'b'}${S.alive[i] ? '' : ' gone'}"></span>`).join('');
+    const q = v.queen || {}; let qp = '';
+    if (q.state === p.side) qp = '<span class="cr-pip q" title="Queen"></span>';
+    else if (q.state === 'pending' && q.by === p.side) qp = '<span class="cr-pip q pend" title="Cover the queen"></span>';
+    const isTurn = v.status === 'playing' && v.turnUid === p.uid;
+    const el = document.getElementById(id); if (!el) return;
+    el.classList.toggle('turn', isTurn);
+    el.innerHTML = `${p.bot ? '<div class="cr-bot-av">🤖</div>' : renderAvatarHtml(null, p.pic, 36)}
+      <div style="flex:1;min-width:0"><div class="cr-name">${escHtml(p.name)}${p.uid === me.myUid ? ' (you)' : ''}</div>
+      <div class="cr-sub"><span>${p.side === 'white' ? 'White' : 'Black'} · ${left} left</span></div>
+      <div class="cr-pips">${pips}${qp}</div></div>
+      <div class="cr-timer" id="${id}-timer"></div>`;
+  };
+  card(top, 'cr-card-top'); card(bottom, 'cr-card-bot');
+  const st = document.getElementById('cr-status');
+  const slider = document.getElementById('cr-slider');
+  if (st) {
+    let txt = '';
+    if (v.status === 'finished') { const w = ((me.room.players) || []).find(p => p.uid === v.winnerUid); txt = w ? `${w.name} wins` : 'Game over'; }
+    else if (me.phase === 'simulating') txt = '';
+    else if (me.local && v.turnUid === 'bot') txt = 'Bot is thinking…';
+    else if (v.turnUid === me.myUid && !me.isSpectator) txt = (v.queen.state === 'pending' && v.queen.by === me.mySide) ? 'Pocket one of your coins to cover the queen' : 'Your turn';
+    else { const t = ((me.room.players) || []).find(p => p.uid === v.turnUid); txt = t ? `${t.name}'s turn` : ''; }
+    st.textContent = txt;
+  }
+  if (slider) slider.disabled = !carromCanAim(me);
+  carromTimerTick(me, performance.now());
+  const over = document.getElementById('cr-over');
+  if (over) {
+    if (v.status === 'finished' && me.phase === 'idle') {
+      const w = ((me.room.players) || []).find(p => p.uid === v.winnerUid);
+      const iWon = v.winnerUid === me.myUid;
+      over.innerHTML = `<h3>${iWon ? 'You win' : (w ? escHtml(w.name) + ' wins' : 'Game over')}</h3>
+        <div style="opacity:.75;font-size:13px">${(me.room.lastEvent && /resign|forfeit/i.test(me.room.lastEvent.text || '')) ? escHtml(me.room.lastEvent.text) : (iWon ? 'All your coins are pocketed.' : 'Better luck next round.')}</div>
+        ${me.isSpectator ? '' : '<button class="cr-btn-main" id="cr-rematch">Play again</button>'}
+        <button class="cr-btn-ghost" id="cr-exit">Back to rooms</button>`;
+      over.classList.add('show');
+      const rb = document.getElementById('cr-rematch'); if (rb) rb.onclick = () => carromRematch();
+      document.getElementById('cr-exit').onclick = () => document.getElementById('carrom-leave-btn').click();
+    } else over.classList.remove('show');
+  }
+}
+
+function carromTimerTick(me, now) {
+  if (me.local) { ['cr-card-top-timer', 'cr-card-bot-timer'].forEach(id => { const e = document.getElementById(id); if (e) e.style.width = '0'; }); return; }
+  const v = me.view; if (!v || v.status !== 'playing') return;
+  const { top, bottom } = carromPlayersView(me); if (!top || !bottom) return;
+  const idle = me.phase === 'idle' && me.room && !me.room.shot && me.seq === me.room.seq;
+  const elapsed = now - me.turnStart;
+  const pct = idle ? Math.max(0, Math.min(100, 100 - elapsed / CRC.TURN_MS * 100)) : 100;
+  [[top, 'cr-card-top-timer'], [bottom, 'cr-card-bot-timer']].forEach(([p, id]) => {
+    const el = document.getElementById(id); if (!el) return;
+    const active = p.uid === v.turnUid;
+    el.style.width = active ? pct + '%' : '0%';
+    el.classList.toggle('low', active && pct < 25);
+  });
+  if (!idle || me.isSpectator) return;
+  if (v.turnUid === me.myUid && elapsed > CRC.TURN_MS && !me.skipSent) { me.skipSent = true; carromSkipTurn(me, v.turnUid); }
+  else if (v.turnUid !== me.myUid && elapsed > CRC.TURN_MS + 9000 && !me.skipSent) { me.skipSent = true; carromSkipTurn(me, v.turnUid); }
+  if (elapsed < 1000) me.skipSent = false;
+}
+
 function renderClubGames(body, clubId, clubData) {
+  carromEnsureStyles();
   body.innerHTML = `
     <div style="padding:16px">
       <div style="font-size:13px;color:var(--muted);margin-bottom:14px">Play together in real-time 🎮</div>
@@ -12418,6 +14247,14 @@ function renderClubGames(body, clubId, clubData) {
         </div>
         <i data-lucide="chevron-right"></i>
       </div>
+      <div class="game-pick-card" id="pick-carrom-btn" style="display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--surface2);cursor:pointer;margin-bottom:10px">
+        <div class="cr-mini-board" style="width:34px;height:34px;flex:none"></div>
+        <div style="flex:1">
+          <strong style="font-size:15px">Carrom</strong>
+          <div style="font-size:12px;color:var(--muted)">Online · 2 players · real board physics</div>
+        </div>
+        <i data-lucide="chevron-right"></i>
+      </div>
       <div class="game-pick-card" id="pick-chess-btn" style="display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--surface2);cursor:pointer">
         <div style="font-size:34px">♟️</div>
         <div style="flex:1">
@@ -12431,6 +14268,7 @@ function renderClubGames(body, clubId, clubData) {
   document.getElementById('pick-ludo-btn').addEventListener('click', () => renderLudoLobby(body, clubId, clubData));
   document.getElementById('pick-ttt-btn').addEventListener('click', () => renderTTTLobby(body, clubId, clubData));
   document.getElementById('pick-chess-btn').addEventListener('click', () => renderChessHome(body, clubId, clubData));
+  document.getElementById('pick-carrom-btn').addEventListener('click', () => { carromEnsureStyles(); renderCarromLobby(body, clubId, clubData); });
 }
 
 function renderLudoLobby(body, clubId, clubData) {
@@ -19601,6 +21439,7 @@ function buildNoteCard(note) {
         <span>${escHtml(note.uploaderName || 'Anonymous')}</span>
       </div>
       <div class="note-actions">
+        <button class="note-ai-btn" data-id="${note.id}" title="AI summary & quiz"><i class="fa-solid fa-wand-magic-sparkles"></i></button>
         <button class="note-like-btn" data-id="${note.id}" title="Helpful">
           <i data-lucide="thumbs-up"></i> <span>${note.likes || 0}</span>
         </button>
@@ -19632,6 +21471,9 @@ function buildNoteCard(note) {
       });
     });
   }
+
+  // AI summary / quiz
+  card.querySelector('.note-ai-btn')?.addEventListener('click', (e) => { e.stopPropagation(); openCampusAiForNote(note); });
 
   // Like
   card.querySelector('.note-like-btn').addEventListener('click', async (e) => {
@@ -20003,72 +21845,75 @@ function campusAiScrollToBottom(wrap, smooth) {
   wrap.scrollTo({ top: wrap.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
 }
 
-// Turns the AI's lightweight markdown (**bold**, numbered/bulleted lists)
-// into safely-escaped HTML with proper list markup and colored accents,
-// instead of dumping raw "**text**" / "1. " characters as plain text.
+/* AI2_FORMAT_START */
+// Renders the assistant's markdown as safe HTML. Everything is escaped first, then
+// a small set of patterns is turned into markup. "Important:/Tip:/Warning:/Note:/Definition:"
+// lines become coloured callouts and **bold** key terms get a highlighter underline,
+// so the most important parts of an answer stand out at a glance.
+function campusAiInline(t) {
+  return t
+    .replace(/`([^`]+)`/g, '<code class="ai2-code">$1</code>')
+    .replace(/==(.+?)==/g, '<mark class="ai2-mark">$1</mark>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong class="campus-ai-bold ai2-key">$1</strong>')
+    .replace(/(^|[^*\w])\*(?!\s)([^*\n]+?)\*(?![*\w])/g, '$1<em>$2</em>');
+}
+
+const CAMPUS_AI_CALLOUTS = {
+  'important': ['imp', 'fa-star', 'Important'], 'key point': ['imp', 'fa-star', 'Key point'], 'key idea': ['imp', 'fa-star', 'Key idea'],
+  'remember': ['note', 'fa-bookmark', 'Remember'], 'note': ['note', 'fa-circle-info', 'Note'],
+  'tip': ['tip', 'fa-lightbulb', 'Tip'], 'exam tip': ['tip', 'fa-lightbulb', 'Exam tip'], 'study tip': ['tip', 'fa-lightbulb', 'Study tip'],
+  'warning': ['warn', 'fa-triangle-exclamation', 'Watch out'], 'caution': ['warn', 'fa-triangle-exclamation', 'Watch out'], 'common mistake': ['warn', 'fa-triangle-exclamation', 'Common mistake'],
+  'definition': ['def', 'fa-book-open', 'Definition'], 'formula': ['def', 'fa-square-root-variable', 'Formula']
+};
+
 function campusAiFormatText(raw) {
-  const escaped = escHtml(raw);
-  const lines = escaped.split('\n');
-  let html = '';
-  let listType = null; // 'ol' | 'ul' | null
-  const closeList = () => { if (listType) { html += listType === 'ol' ? '</ol>' : '</ul>'; listType = null; } };
-
-  lines.forEach(line => {
-    const trimmed = line.trim();
-    if (!trimmed) { closeList(); return; }
-    const numMatch = trimmed.match(/^(\d+)\.\s+(.*)/);
-    const bulletMatch = trimmed.match(/^[-•]\s+(.*)/);
-    let itemText = null, wantType = null;
-    if (numMatch) { itemText = numMatch[2]; wantType = 'ol'; }
-    else if (bulletMatch) { itemText = bulletMatch[1]; wantType = 'ul'; }
-
-    if (itemText !== null) {
-      if (listType !== wantType) { closeList(); html += wantType === 'ol' ? '<ol class="campus-ai-list">' : '<ul class="campus-ai-list">'; listType = wantType; }
-      html += `<li>${itemText.replace(/\*\*(.+?)\*\*/g, '<strong class="campus-ai-bold">$1</strong>')}</li>`;
-    } else {
-      closeList();
-      html += `<p class="campus-ai-line">${trimmed.replace(/\*\*(.+?)\*\*/g, '<strong class="campus-ai-bold">$1</strong>')}</p>`;
+  const lines = escHtml(String(raw || '')).replace(/\r/g, '').split('\n');
+  let html = '', list = null, i = 0;
+  const closeList = () => { if (list) { html += list === 'ol' ? '</ol>' : '</ul>'; list = null; } };
+  while (i < lines.length) {
+    const line = lines[i], t = line.trim();
+    if (!t) { closeList(); i++; continue; }
+    // fenced code block
+    if (t.startsWith('```')) {
+      closeList(); const code = []; i++;
+      while (i < lines.length && !lines[i].trim().startsWith('```')) { code.push(lines[i]); i++; }
+      i++; html += `<pre class="ai2-pre"><code>${code.join('\n')}</code></pre>`; continue;
     }
-  });
+    // table
+    if (t.startsWith('|') && i + 1 < lines.length && /^\s*\|?[\s:|-]{3,}\|?\s*$/.test(lines[i + 1]) && lines[i + 1].includes('-')) {
+      closeList();
+      const cells = s => s.trim().replace(/^\||\|$/g, '').split('|').map(c => campusAiInline(c.trim()));
+      const head = cells(t); i += 2; const rows = [];
+      while (i < lines.length && lines[i].trim().startsWith('|')) { rows.push(cells(lines[i])); i++; }
+      html += `<div class="ai2-tablewrap"><table><thead><tr>${head.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      continue;
+    }
+    const h = t.match(/^(#{1,3})\s+(.*)$/);
+    if (h) { closeList(); html += `<h4 class="ai2-h ai2-h${h[1].length}">${campusAiInline(h[2])}</h4>`; i++; continue; }
+    if (/^(-{3,}|\*{3,}|_{3,})$/.test(t)) { closeList(); html += '<hr class="ai2-hr">'; i++; continue; }
+    if (t.startsWith('&gt;')) { closeList(); html += `<div class="ai2-quote">${campusAiInline(t.replace(/^(&gt;\s?)+/, ''))}</div>`; i++; continue; }
+    // callout: "Important: …" / "**Tip:** …"
+    const co = t.match(/^(?:\*\*)?(important|key point|key idea|remember|note|tip|exam tip|study tip|warning|caution|common mistake|definition|formula)\s*:(?:\*\*)?\s*(.*)$/i);
+    if (co) {
+      closeList(); const def = CAMPUS_AI_CALLOUTS[co[1].toLowerCase()];
+      html += `<div class="ai2-callout ai2-co-${def[0]}"><span class="ai2-co-ic"><i class="fa-solid ${def[1]}"></i></span><div class="ai2-co-body"><div class="ai2-co-title">${def[2]}</div><div class="ai2-co-text">${campusAiInline(co[2] || '')}</div></div></div>`;
+      i++; continue;
+    }
+    const num = t.match(/^(\d+)[.)]\s+(.*)/), bul = t.match(/^[-•*]\s+(.*)/);
+    if (num || bul) {
+      const want = num ? 'ol' : 'ul';
+      if (list !== want) { closeList(); html += want === 'ol' ? '<ol class="campus-ai-list">' : '<ul class="campus-ai-list">'; list = want; }
+      html += `<li>${campusAiInline(num ? num[2] : bul[1])}</li>`; i++; continue;
+    }
+    closeList(); html += `<p class="campus-ai-line">${campusAiInline(t)}</p>`; i++;
+  }
   closeList();
   return html;
 }
+/* AI2_FORMAT_END */
 
 function campusAiGenId() {
   return 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-}
-
-function campusAiAppendMsg(role, text, id) {
-  const wrap = $('campus-ai-messages');
-  const wasNearBottom = campusAiIsNearBottom(wrap);
-  const msgId = id || campusAiGenId();
-  const div = document.createElement('div');
-  div.className = 'campus-ai-msg ' + (role === 'user' ? 'campus-ai-msg-user' : 'campus-ai-msg-bot');
-  div.dataset.msgId = msgId;
-  const bodyEl = document.createElement('div');
-  bodyEl.className = 'campus-ai-msg-body';
-  if (role === 'user') {
-    bodyEl.textContent = text; // user input never needs formatting
-  } else {
-    bodyEl.innerHTML = campusAiFormatText(text);
-  }
-  div.appendChild(bodyEl);
-  const delBtn = document.createElement('button');
-  delBtn.className = 'campus-ai-msg-del';
-  delBtn.title = 'Delete this message';
-  delBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
-  delBtn.addEventListener('click', (e) => { e.stopPropagation(); deleteCampusAiMessage(msgId); });
-  div.appendChild(delBtn);
-  // Mobile has no hover, so tap the bubble to reveal its delete button.
-  div.addEventListener('click', () => {
-    document.querySelectorAll('.campus-ai-msg.msg-touched').forEach(el => { if (el !== div) el.classList.remove('msg-touched'); });
-    div.classList.toggle('msg-touched');
-  });
-  wrap.appendChild(div);
-  // Only auto-scroll if the user hasn't scrolled up to read earlier
-  // messages — an outgoing message from the user always snaps down.
-  if (role === 'user' || wasNearBottom) campusAiScrollToBottom(wrap, true);
-  return div;
 }
 
 // Removes a single message from the chat — both the visible bubble and the
@@ -20128,7 +21973,8 @@ async function callCampusAi(userText, contextBlock) {
   if (!_campusAiKeys.length) {
     throw new Error('NO_KEYS');
   }
-  const systemInstruction = _campusAiSystemPrompt +
+  const systemInstruction = _campusAiSystemPrompt + CAMPUS_AI_FORMAT_GUIDE +
+    (_campusAiNoteCtx ? '\n\nThe student attached a shared note. When they ask about it, answer using ONLY this note text and say if something is not covered:\nNOTE TITLE: ' + _campusAiNoteCtx.title + '\n' + _campusAiNoteCtx.text : '') +
     '\n\nHere is current app data you can reference when relevant:\n' + contextBlock;
 
   // Groq uses OpenAI-style chat messages: role is 'user' or 'assistant'.
@@ -20153,7 +21999,7 @@ async function callCampusAi(userText, contextBlock) {
         body: JSON.stringify({
           model: CAMPUS_AI_MODEL,
           messages,
-          max_tokens: 600,
+          max_tokens: 1200,
           temperature: 0.6
         })
       });
@@ -20279,31 +22125,491 @@ async function sendCampusAiMessage() {
   if (sendBtn) sendBtn.disabled = false;
 }
 
+/* AI2_APP_START */
+const CAMPUS_AI_VISION_MODEL = 'meta-llama/llama-4-scout-17b-16e-instruct';
+const CAMPUS_AI_FORMAT_GUIDE = "\n\nFORMATTING (the app renders this markdown, so use it): `## ` headings for sections; **bold** for key terms; short bullets (- ) or numbered lists; put the single most important idea on its own line starting with `Important:`; use `Tip:` for study/exam tips, `Warning:` for common mistakes and `Definition:` for definitions; wrap at most one crucial phrase in ==double equals== to highlight it. Short paragraphs. Never use LaTeX.";
+const AI_SUMMARY_PROMPT = "You are CampusVibes Study Helper. Summarize the student's shared note using ONLY the text provided; never invent facts. If the text contains only a title/description and no real note content, say so in one short line first and summarize only what is given.\nWrite for a college student in exactly this markdown structure:\n## TL;DR\n(two sentences)\n## Key Points\n- 5 to 8 bullets, each starting with a **key term** in bold\nImportant: (the single most important idea, one sentence)\n## Must Remember\n- definitions, formulas, dates (omit this section if the note has none)\n## Exam Tips\nTip: (one or two short tips)\nRules: plain-text math (no LaTeX), under 350 words, wrap at most one crucial phrase in ==double equals==.";
+const AI_QUIZ_PROMPT = "You are CampusVibes Quiz Maker. Using ONLY the note text provided, write exactly 5 multiple-choice questions that test real understanding (not trivia about the file). Return ONLY valid JSON, no markdown fences, in this shape:\n{\"title\":\"short quiz title\",\"questions\":[{\"q\":\"question\",\"options\":[\"A text\",\"B text\",\"C text\",\"D text\"],\"answer\":0,\"explanation\":\"1-2 sentences saying why the answer is right\"}]}\nRules: 4 options each, exactly one correct (answer = its 0-based index), plausible wrong options, vary the correct position, plain-text math. If the text has little real content, still write 5 sensible questions about the subject given in the title/description.";
+
+let _campusAiNoteCtx = null;   // { title, text } — a note attached to the chat
+
+/* ───────── chat messages ───────── */
+function campusAiHeroHtml() {
+  const first = ((typeof currentUserData !== 'undefined' && currentUserData && currentUserData.name) || '').trim().split(/\s+/)[0];
+  const card = (attr, grad, icon, title, sub) => `<button type="button" ${attr}><span class="ai2-si" style="background:${grad}"><i class="fa-solid ${icon}"></i></span><span><strong>${title}</strong><small>${sub}</small></span></button>`;
+  return `<div class="ai2-hero" id="ai2-hero">
+    <div class="ai2-hero-orb"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+    <h2>${first ? 'Hi ' + escHtml(first) + ', what are we learning today?' : 'What are we learning today?'}</h2>
+    <p>Ask me anything about your subjects, summarize a shared note, or turn it into a 5-question quiz.</p>
+    <div class="ai2-sugg">
+      ${card('data-go="notes"', 'linear-gradient(135deg,#7c6cff,#a78bfa)', 'fa-file-lines', 'Summarize a note', 'Pick a shared note and get the key points')}
+      ${card('data-go="notes" data-mode="quiz"', 'linear-gradient(135deg,#14b8a6,#22d3c5)', 'fa-circle-question', 'Quiz me', 'Turn any note into a 5-question quiz')}
+      ${card('data-fill="Explain this in simple words: "', 'linear-gradient(135deg,#f59e0b,#fbbf24)', 'fa-lightbulb', 'Explain a topic', 'Clear explanations with the key terms highlighted')}
+      ${card('data-send="What is new on CampusVibes?"', 'linear-gradient(135deg,#ec4899,#f472b6)', 'fa-bolt', 'What is new?', 'Latest songs and posts on the app')}
+    </div></div>`;
+}
+
+function campusAiAppendMsg(role, text, id) {
+  const wrap = $('campus-ai-messages');
+  const wasNearBottom = campusAiIsNearBottom(wrap);
+  document.getElementById('ai2-hero')?.remove();
+  const msgId = id || campusAiGenId();
+  const div = document.createElement('div');
+  div.className = 'campus-ai-msg ' + (role === 'user' ? 'campus-ai-msg-user' : 'campus-ai-msg-bot');
+  div.dataset.msgId = msgId;
+  if (role !== 'user') {
+    const av = document.createElement('div'); av.className = 'ai2-msg-av'; av.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i>'; div.appendChild(av);
+  }
+  const col = document.createElement('div'); col.className = 'ai2-msg-col';
+  const bodyEl = document.createElement('div'); bodyEl.className = 'campus-ai-msg-body';
+  if (role === 'user') bodyEl.textContent = text; else bodyEl.innerHTML = campusAiFormatText(text);
+  col.appendChild(bodyEl);
+  if (role !== 'user') {
+    const tools = document.createElement('div'); tools.className = 'ai2-msg-tools';
+    tools.innerHTML = '<button type="button" class="ai2-tool"><i class="fa-regular fa-copy"></i> Copy</button>';
+    tools.firstChild.addEventListener('click', e => {
+      e.stopPropagation();
+      (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast('Copied', 'success')).catch(() => toast('Could not copy', 'error'));
+    });
+    col.appendChild(tools);
+  }
+  div.appendChild(col);
+  const delBtn = document.createElement('button');
+  delBtn.className = 'campus-ai-msg-del'; delBtn.title = 'Delete this message';
+  delBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+  delBtn.addEventListener('click', e => { e.stopPropagation(); deleteCampusAiMessage(msgId); });
+  div.appendChild(delBtn);
+  div.addEventListener('click', () => {
+    document.querySelectorAll('.campus-ai-msg.msg-touched').forEach(el => { if (el !== div) el.classList.remove('msg-touched'); });
+    div.classList.toggle('msg-touched');
+  });
+  wrap.appendChild(div);
+  if (role === 'user' || wasNearBottom) campusAiScrollToBottom(wrap, true);
+  return div;
+}
+
+function campusAiResetHero() {
+  const wrap = $('campus-ai-messages');
+  if (wrap && !wrap.querySelector('.campus-ai-msg')) wrap.innerHTML = campusAiHeroHtml();
+}
+
+/* ───────── one generic request helper (key rotation, JSON mode, vision) ───────── */
+async function campusAiRequest(messages, opts) {
+  opts = Object.assign({ max_tokens: 900, temperature: 0.5, json: false, model: CAMPUS_AI_MODEL }, opts || {});
+  await ensureCampusAiConfig();
+  if (!_campusAiKeys.length) throw new Error('NO_KEYS');
+  let lastErr = null, extras = true;
+  for (let attempt = 0; attempt < _campusAiKeys.length; attempt++) {
+    const key = _campusAiKeys[_campusAiKeyIndex];
+    try {
+      const body = { model: opts.model, messages, max_tokens: opts.max_tokens, temperature: opts.temperature };
+      if (extras && opts.json) body.response_format = { type: 'json_object' };
+      if (extras && opts.model === CAMPUS_AI_MODEL) body.reasoning_effort = 'low';
+      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key }, body: JSON.stringify(body)
+      });
+      if (res.status === 429 || res.status === 401 || res.status === 403) { lastErr = new Error('RATE_LIMIT'); _campusAiKeyIndex = (_campusAiKeyIndex + 1) % _campusAiKeys.length; continue; }
+      if (res.status === 400 && extras) { extras = false; attempt--; continue; }   // retry once without optional params
+      if (!res.ok) { const t = await res.text().catch(() => ''); lastErr = new Error('API_ERROR: ' + res.status + ' ' + t.slice(0, 200)); _campusAiKeyIndex = (_campusAiKeyIndex + 1) % _campusAiKeys.length; continue; }
+      const data = await res.json();
+      const text = data?.choices?.[0]?.message?.content || '';
+      if (!text) { lastErr = new Error('EMPTY_RESPONSE'); break; }
+      recordCampusAiUsage(_campusAiKeyIndex);
+      return text.trim();
+    } catch (e) { lastErr = e; _campusAiKeyIndex = (_campusAiKeyIndex + 1) % _campusAiKeys.length; }
+  }
+  throw lastErr || new Error('ALL_KEYS_FAILED');
+}
+
+/* ───────── reading a note's content ───────── */
+let _aiPdfJs = null;
+function aiLoadPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (_aiPdfJs) return _aiPdfJs;
+  _aiPdfJs = new Promise((resolve, reject) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    sc.onload = () => { try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; resolve(window.pdfjsLib); } catch (e) { reject(e); } };
+    sc.onerror = () => { _aiPdfJs = null; reject(new Error('pdf.js failed to load')); };
+    document.head.appendChild(sc);
+  });
+  return _aiPdfJs;
+}
+async function aiVisionTranscribe(urls) {
+  const content = [{ type: 'text', text: 'Transcribe all readable text from these study-note pages faithfully (keep headings, lists, and write formulas in plain text). Describe any diagram briefly in [brackets]. Output only the transcription.' }]
+    .concat(urls.map(u => ({ type: 'image_url', image_url: { url: u } })));
+  return campusAiRequest([{ role: 'user', content }], { model: CAMPUS_AI_VISION_MODEL, max_tokens: 2000, temperature: 0.1 });
+}
+async function aiNoteGetText(note, onStatus) {
+  if (note._ai) return note._ai;
+  const say = m => { try { onStatus && onStatus(m); } catch (e) {} };
+  const typeLabel = (typeof NOTE_TYPE_LABELS !== 'undefined' && NOTE_TYPE_LABELS[note.type]) || note.type || '';
+  const meta = ['Title: ' + (note.title || ''), note.subject ? 'Subject: ' + note.subject : '', typeLabel ? 'Category: ' + typeLabel : '', note.desc ? 'Description: ' + note.desc : '', note.fileName ? 'File name: ' + note.fileName : ''].filter(Boolean).join('\n');
+  const body = (note.bodyText || '').trim();
+  let res = { text: meta, source: 'meta', label: 'Using only the title and description (this file type can’t be read)', ok: false };
+  if (body) {
+    res = { text: meta + '\n\nNOTE CONTENT (the text the student wrote):\n' + body.slice(0, 14000), source: 'text', label: 'Read the note text', ok: true };
+    if (!note.fileUrl) { note._ai = res; return res; }
+  }
+  try {
+    const url = note.fileUrl, ft = (note.fileType || '').toLowerCase(), fn = (note.fileName || '').toLowerCase();
+    if (url && !note.isLink) {
+      if (ft.includes('pdf') || fn.endsWith('.pdf')) {
+        say('Opening the PDF…');
+        const pdfjs = await aiLoadPdfJs();
+        const buf = await (await fetch(url)).arrayBuffer();
+        const pdf = await pdfjs.getDocument({ data: buf }).promise;
+        const maxP = Math.min(pdf.numPages, 25); let text = '';
+        for (let p = 1; p <= maxP && text.length < 16000; p++) {
+          say('Reading page ' + p + ' of ' + maxP + '…');
+          const tc = await (await pdf.getPage(p)).getTextContent();
+          text += tc.items.map(i => i.str).join(' ') + '\n\n';
+        }
+        text = text.trim();
+        if (text.length >= 200) res = { text: meta + (body ? '\n\nWRITTEN TEXT:\n' + body.slice(0, 3000) : '') + '\n\nNOTE CONTENT:\n' + text.slice(0, 14000), source: 'pdf', label: 'Read the PDF text (' + maxP + ' of ' + pdf.numPages + ' pages)', ok: true };
+        else {
+          say('Scanned PDF, reading it with AI vision…');
+          const imgs = [];
+          for (let p = 1; p <= Math.min(3, pdf.numPages); p++) {
+            const page = await pdf.getPage(p), vp = page.getViewport({ scale: 1.4 });
+            const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+            await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; imgs.push(c.toDataURL('image/jpeg', 0.7));
+          }
+          const t = await aiVisionTranscribe(imgs);
+          res = { text: meta + '\n\nNOTE CONTENT (read from scanned pages):\n' + t.slice(0, 14000), source: 'vision', label: 'Read the first pages with AI vision', ok: true };
+        }
+      } else if (ft.startsWith('image/')) {
+        say('Reading the photo with AI vision…');
+        const t = await aiVisionTranscribe([url]);
+        res = { text: meta + '\n\nNOTE CONTENT (read from the photo):\n' + t.slice(0, 14000), source: 'vision', label: 'Read the photo with AI vision', ok: true };
+      } else if (ft.startsWith('text/') || /\.(txt|md|csv)$/.test(fn)) {
+        say('Reading the file…');
+        const t = await (await fetch(url)).text();
+        res = { text: meta + '\n\nNOTE CONTENT:\n' + t.slice(0, 14000), source: 'text', label: 'Read the text file', ok: true };
+      }
+    }
+  } catch (e) {
+    console.log('AI_NOTE_READ_FAILED', e && e.message);
+    res = { text: meta, source: 'meta', label: 'Couldn’t open the file, so using only the title and description', ok: false };
+  }
+  note._ai = res; return res;
+}
+
+/* ───────── Notes helper UI ───────── */
+function aiClubNoteToNote(clubId, clubName, id, d) {
+  const text = (d.text || '').trim();
+  const first = text.split('\n')[0].slice(0, 70);
+  return { id: 'c:' + clubId + ':' + id, source: 'club', type: 'club', title: first || d.fileName || 'Club note', subject: clubName,
+    desc: text.length > 70 ? text.slice(0, 160) : '', bodyText: text, fileUrl: d.fileUrl || '', fileName: d.fileName || null, fileType: d.fileType || null,
+    isLink: false, uploaderName: d.authorName || 'Member', uploaderUid: d.authorUid || '', createdAt: d.createdAt || null };
+}
+const _aiN = { list: [], loaded: false, loading: false, q: '', sel: null, mode: null, run: 0, quiz: null };
+const aiEsc = s => escHtml(String(s == null ? '' : s));
+
+function aiSwitchPane(name) {
+  document.querySelectorAll('.ai2-tab').forEach(b => { const on = b.dataset.pane === name; b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+  document.querySelectorAll('.ai2-pane').forEach(p => p.classList.toggle('active', p.id === 'ai2-pane-' + name));
+  const clr = $('campus-ai-clear-btn'); if (clr) clr.style.display = name === 'chat' ? '' : 'none';
+  if (name === 'notes') aiLoadNotes(); else setTimeout(() => $('campus-ai-input')?.focus(), 80);
+}
+
+async function aiLoadNotes(force) {
+  if (_aiN.loading || (_aiN.loaded && !force)) { aiRenderNoteList(); return; }
+  _aiN.loading = true;
+  const list = $('ai2-note-list');
+  if (list) list.innerHTML = '<div class="ai2-skel"></div><div class="ai2-skel"></div><div class="ai2-skel"></div><div class="ai2-skel"></div>';
+  try {
+    const ms = n => { const t = n.ts || n.createdAt; return (t && t.toMillis && t.toMillis()) || 0; };
+    // 1) the main Notes page
+    let all = [];
+    try {
+      const snap = await db.collection('notes').orderBy('ts', 'desc').limit(80).get();
+      all = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    } catch (e) { console.log('AI_NOTES_GLOBAL_FAILED', e && e.message); }
+    // 2) notes shared inside the clubs this student belongs to
+    const clubIds = ((typeof currentUserData !== 'undefined' && currentUserData && currentUserData.clubs) || []).slice(0, 15);
+    const perClub = await Promise.all(clubIds.map(async cid => {
+      try {
+        const [cs, ns] = await Promise.all([
+          db.collection('clubs').doc(cid).get(),
+          db.collection('clubs').doc(cid).collection('notes').orderBy('createdAt', 'desc').limit(30).get()
+        ]);
+        const cname = (cs.exists && cs.data().name) || 'Club';
+        return ns.docs.map(d => aiClubNoteToNote(cid, cname, d.id, d.data()));
+      } catch (e) { return []; }
+    }));
+    perClub.forEach(a => { all = all.concat(a); });
+    all.sort((a, b) => ms(b) - ms(a));
+    _aiN.list = all.filter(n => typeof isBlocked !== 'function' || !isBlocked(n.uploaderUid));
+    _aiN.loaded = true;
+  } catch (e) {
+    if (list) list.innerHTML = `<div class="ai2-state">Couldn’t load notes.<br><small>${aiEsc(e.message || '')}</small></div>`;
+  }
+  _aiN.loading = false;
+  aiRenderNoteList(); aiRenderWork();
+}
+
+function aiNoteExt(n) { return n.fileName ? n.fileName.split('.').pop().slice(0, 4).toUpperCase() : (n.isLink ? 'LINK' : 'FILE'); }
+function aiRenderNoteList() {
+  const list = $('ai2-note-list'); if (!list || !_aiN.loaded) return;
+  const q = _aiN.q.trim().toLowerCase();
+  const items = _aiN.list.filter(n => !q || [n.title, n.subject, n.uploaderName, n.desc].some(v => (v || '').toLowerCase().includes(q)));
+  const cnt = $('ai2-note-count'); if (cnt) cnt.textContent = items.length + (items.length === 1 ? ' note' : ' notes');
+  if (!items.length) { list.innerHTML = `<div class="ai2-state">${_aiN.list.length ? 'No notes match your search.' : 'No notes yet.<br><small>Add one on the Notes page or in a club’s Notes tab, then come back.</small>'}</div>`; return; }
+  const colors = (typeof NOTE_TYPE_COLORS !== 'undefined' && NOTE_TYPE_COLORS) || {};
+  list.innerHTML = items.map(n => {
+    const c = colors[n.type] || '#7c6cff';
+    return `<button type="button" class="ai2-note${_aiN.sel && _aiN.sel.id === n.id ? ' sel' : ''}" data-id="${aiEsc(n.id)}">
+      <span class="ai2-note-ic" style="background:${c}26;color:${c}">${aiEsc(aiNoteExt(n))}</span>
+      <span class="ai2-note-tx"><b>${aiEsc(n.title || 'Untitled')}</b><small>${aiEsc([n.subject, n.uploaderName].filter(Boolean).join(' · ') || 'Shared note')}</small></span></button>`;
+  }).join('');
+}
+
+function aiSrcHint(n) {
+  if (!n._ai && n.bodyText && !n.fileUrl) return { cls: '', icon: 'fa-file-lines', text: 'Written note: the AI will read the text' };
+  const ft = (n.fileType || '').toLowerCase(), fn = (n.fileName || '').toLowerCase();
+  if (n._ai) return { cls: n._ai.ok ? '' : 'warn', icon: n._ai.ok ? 'fa-circle-check' : 'fa-triangle-exclamation', text: n._ai.label };
+  if (n.isLink) return { cls: 'warn', icon: 'fa-link', text: 'Link note: AI will use the title and description only' };
+  if (ft.includes('pdf') || fn.endsWith('.pdf')) return { cls: '', icon: 'fa-file-pdf', text: 'PDF: the AI will read the text inside' };
+  if (ft.startsWith('image/')) return { cls: '', icon: 'fa-image', text: 'Photo: the AI will read it with vision' };
+  if (ft.startsWith('text/') || /\.(txt|md|csv)$/.test(fn)) return { cls: '', icon: 'fa-file-lines', text: 'Text file: the AI will read it' };
+  if (n.bodyText && !n.fileUrl) return { cls: '', icon: 'fa-file-lines', text: 'Written note: the AI will read the text' };
+  return { cls: 'warn', icon: 'fa-triangle-exclamation', text: 'This file type can’t be read; AI will use the title and description only' };
+}
+
+function aiRenderWork() {
+  const work = $('ai2-work'); if (!work) return;
+  const n = _aiN.sel;
+  if (!n) {
+    work.innerHTML = `<div class="ai2-empty"><div class="ai2-hero-orb"><i class="fa-solid fa-file-circle-question"></i></div><h3>Pick a note to get started</h3><p>Choose any shared note on the left. I’ll summarize it with the key points highlighted, or quiz you on it.</p></div>`;
+    return;
+  }
+  const colors = (typeof NOTE_TYPE_COLORS !== 'undefined' && NOTE_TYPE_COLORS) || {}, labels = (typeof NOTE_TYPE_LABELS !== 'undefined' && NOTE_TYPE_LABELS) || {};
+  const src = aiSrcHint(n), busy = _aiN.busy;
+  work.innerHTML = `
+    <button type="button" class="ai2-back" id="ai2-back"><i class="fa-solid fa-arrow-left"></i> All notes</button>
+    <div class="ai2-sel">
+      <div class="ai2-sel-top"><span class="ai2-chip" style="background:${(colors[n.type] || '#7c6cff')}30;color:${colors[n.type] || '#cfc8ff'}">${aiEsc(n.type === 'club' ? '💬 Club note' : (labels[n.type] || n.type || 'Note'))}</span>
+        ${n.subject ? `<span class="ai2-chip"><i class="fa-solid fa-book"></i> ${aiEsc(n.subject)}</span>` : ''}<span class="ai2-chip">${aiEsc(aiNoteExt(n))}</span></div>
+      <h3>${aiEsc(n.title || 'Untitled')}</h3>
+      <p>${aiEsc(n.desc || ('Shared by ' + (n.uploaderName || 'a student')))}</p>
+      <div class="ai2-src ${src.cls}" id="ai2-src"><i class="fa-solid ${src.icon}"></i><span>${aiEsc(src.text)}</span></div>
+    </div>
+    <div class="ai2-modes">
+      <button type="button" class="ai2-mode${_aiN.mode === 'summary' ? ' on' : ''}" data-mode="summary" ${busy ? 'disabled' : ''}><span class="ai2-mi" style="background:linear-gradient(135deg,#7c6cff,#a78bfa)"><i class="fa-solid fa-wand-magic-sparkles"></i></span><span><b>Summarize</b><small>Key points & what to remember</small></span></button>
+      <button type="button" class="ai2-mode${_aiN.mode === 'quiz' ? ' on' : ''}" data-mode="quiz" ${busy ? 'disabled' : ''}><span class="ai2-mi" style="background:linear-gradient(135deg,#14b8a6,#22d3c5)"><i class="fa-solid fa-circle-question"></i></span><span><b>5-question quiz</b><small>Test yourself on this note</small></span></button>
+    </div>
+    <div id="ai2-result"></div>`;
+}
+
+function aiSelectNote(note, mode) {
+  _aiN.sel = note; _aiN.mode = null; _aiN.quiz = null; _aiN.run++; _aiN.busy = false;
+  $('ai2-notes')?.classList.add('has-note');
+  aiRenderWork(); aiRenderNoteList();
+  $('ai2-work')?.scrollTo({ top: 0 });
+  if (mode) aiRun(mode);
+}
+
+function aiSetStatus(msg) { const el = $('ai2-step'); if (el) el.textContent = msg; }
+function aiLoadingHtml(first) {
+  return `<div class="ai2-loading"><div class="ai2-steps"><span class="ai2-spin"></span><span id="ai2-step">${aiEsc(first)}</span></div><div class="ai2-skel" style="width:92%"></div><div class="ai2-skel" style="width:78%"></div><div class="ai2-skel" style="width:86%"></div><div class="ai2-skel" style="width:60%"></div></div>`;
+}
+function aiErrHtml(e, mode) {
+  const m = (e && e.message) || '';
+  const msg = m === 'NO_KEYS' ? 'The AI assistant isn’t set up yet. An admin needs to add an API key in the admin panel.'
+    : m === 'RATE_LIMIT' ? 'The AI is busy right now. Please try again in a minute.' : 'Something went wrong while talking to the AI. Please try again.';
+  return `<div class="ai2-err"><b>Couldn’t finish</b><div style="margin:4px 0 12px">${aiEsc(msg)}</div><button type="button" class="ai2-btn" data-retry="${mode}"><i class="fa-solid fa-rotate-right"></i> Try again</button></div>`;
+}
+
+async function aiRun(mode) {
+  const note = _aiN.sel; if (!note || _aiN.busy) return;
+  const run = ++_aiN.run; _aiN.mode = mode; _aiN.busy = true; _aiN.quiz = null;
+  aiRenderWork();
+  const out = () => (run === _aiN.run ? $('ai2-result') : null);
+  out().innerHTML = aiLoadingHtml('Preparing your note…');
+  try {
+    const src = await aiNoteGetText(note, m => { if (run === _aiN.run) aiSetStatus(m); });
+    if (run !== _aiN.run) return;
+    const srcEl = $('ai2-src'); if (srcEl) { const h = aiSrcHint(note); srcEl.className = 'ai2-src ' + h.cls; srcEl.innerHTML = `<i class="fa-solid ${h.icon}"></i><span>${aiEsc(h.text)}</span>`; }
+    if (mode === 'summary') {
+      aiSetStatus('Writing your summary…');
+      const text = await campusAiRequest([{ role: 'system', content: AI_SUMMARY_PROMPT }, { role: 'user', content: src.text }], { max_tokens: 2200, temperature: 0.3 });
+      if (run !== _aiN.run) return;
+      _aiN.busy = false; aiRenderWork();
+      note._summary = text; aiShowSummary(text);
+    } else {
+      aiSetStatus('Writing 5 questions…');
+      let quiz = null, lastErr = null;
+      for (let t = 0; t < 2 && !quiz; t++) {
+        try {
+          const raw = await campusAiRequest([{ role: 'system', content: AI_QUIZ_PROMPT }, { role: 'user', content: src.text }], { max_tokens: 2600, temperature: 0.5, json: true });
+          quiz = aiParseQuiz(raw);
+        } catch (e) { lastErr = e; if (e && (e.message === 'NO_KEYS' || e.message === 'RATE_LIMIT')) break; }
+      }
+      if (run !== _aiN.run) return;
+      if (!quiz) throw lastErr || new Error('quiz failed');
+      _aiN.busy = false; aiRenderWork();
+      aiStartQuiz(quiz);
+    }
+  } catch (e) {
+    console.log('AI_NOTES_ERROR', e && e.message);
+    if (run !== _aiN.run) return;
+    _aiN.busy = false; aiRenderWork();
+    if ($('ai2-result')) $('ai2-result').innerHTML = aiErrHtml(e, mode);
+  }
+}
+
+function aiScrollToResult() {
+  const w = $('ai2-work'), r = $('ai2-result'); if (!w || !r) return;
+  w.scrollTo({ top: w.scrollTop + (r.getBoundingClientRect().top - w.getBoundingClientRect().top) - 12, behavior: 'smooth' });
+}
+
+function aiShowSummary(text) {
+  const el = $('ai2-result'); if (!el) return;
+  el.innerHTML = `<div class="ai2-doc"><div class="campus-ai-msg-body" style="all:unset;display:block">${campusAiFormatText(text)}</div>
+    <div class="ai2-doc-tools">
+      <button type="button" class="ai2-btn pri" data-act="quiz"><i class="fa-solid fa-circle-question"></i> Quiz me on this</button>
+      <button type="button" class="ai2-btn" data-act="copy"><i class="fa-regular fa-copy"></i> Copy</button>
+      <button type="button" class="ai2-btn" data-act="chat"><i class="fa-regular fa-comments"></i> Ask a follow-up</button>
+      <button type="button" class="ai2-btn" data-act="redo"><i class="fa-solid fa-rotate-right"></i> Redo</button>
+    </div></div>`;
+  setTimeout(aiScrollToResult, 60);
+}
+
+function aiParseQuiz(raw) {
+  let t = String(raw).trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+  const a = t.indexOf('{'), b = t.lastIndexOf('}');
+  if (a < 0 || b < 0) throw new Error('bad json');
+  const j = JSON.parse(t.slice(a, b + 1));
+  const qs = (Array.isArray(j.questions) ? j.questions : []).filter(q => q && q.q && Array.isArray(q.options) && q.options.length >= 3 && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length)
+    .slice(0, 5).map(q => {
+      const opts = q.options.slice(0, 4).map(String), ans = q.answer < opts.length ? q.answer : 0;
+      const idx = opts.map((_, k) => k);
+      for (let k = idx.length - 1; k > 0; k--) { const r = Math.floor(Math.random() * (k + 1)); [idx[k], idx[r]] = [idx[r], idx[k]]; }
+      return { q: String(q.q), options: idx.map(k => opts[k]), answer: idx.indexOf(ans), explanation: String(q.explanation || '') };
+    });
+  if (qs.length < 3) throw new Error('too few questions');
+  return { title: String(j.title || ''), questions: qs };
+}
+
+function aiStartQuiz(data) { _aiN.quiz = { qs: data.questions, title: data.title, i: 0, picked: [] }; aiRenderQuiz(); setTimeout(aiScrollToResult, 60); }
+
+function aiCallout(kind, icon, title, text) {
+  return `<div class="ai2-callout ai2-co-${kind}"><span class="ai2-co-ic"><i class="fa-solid ${icon}"></i></span><div class="ai2-co-body"><div class="ai2-co-title">${aiEsc(title)}</div><div class="ai2-co-text">${campusAiInline(escHtml(text))}</div></div></div>`;
+}
+
+function aiRenderQuiz() {
+  const el = $('ai2-result'), Q = _aiN.quiz; if (!el || !Q) return;
+  const L = ['A', 'B', 'C', 'D'];
+  if (Q.i >= Q.qs.length) {
+    const score = Q.qs.reduce((s, q, k) => s + (Q.picked[k] === q.answer ? 1 : 0), 0), n = Q.qs.length, C = 2 * Math.PI * 62;
+    const msg = score === n ? ['Perfect score!', 'You really know this note.'] : score >= n - 1 ? ['Great work!', 'Just a little more to master it.'] : score >= Math.ceil(n / 2) ? ['Good start', 'Review the explanations below and try again.'] : ['Keep practicing', 'Read the summary again, then retry the quiz.'];
+    el.innerHTML = `<div class="ai2-quiz"><div class="ai2-result">
+      <div class="ai2-ring"><svg width="150" height="150" viewBox="0 0 150 150"><defs><linearGradient id="ai2grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c6cff"/><stop offset="1" stop-color="#22d3c5"/></linearGradient></defs>
+        <circle class="bg" cx="75" cy="75" r="62" fill="none" stroke-width="12"/><circle class="fg" id="ai2-ring-fg" cx="75" cy="75" r="62" fill="none" stroke-width="12" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg><b>${score}/${n}</b></div>
+      <h3>${msg[0]}</h3><p>${msg[1]}</p>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+        <button type="button" class="ai2-btn pri" data-act="retry"><i class="fa-solid fa-rotate-right"></i> Retry</button>
+        <button type="button" class="ai2-btn" data-act="newquiz"><i class="fa-solid fa-shuffle"></i> New questions</button>
+        <button type="button" class="ai2-btn" data-act="summary"><i class="fa-solid fa-file-lines"></i> Summary</button></div>
+      <div class="ai2-review">${Q.qs.map((q, k) => { const ok = Q.picked[k] === q.answer; return `<div class="ai2-rv ${ok ? 'ok' : 'no'}"><b>${k + 1}. ${aiEsc(q.q)}</b><small>${ok ? '✓ ' : '✗ Your answer: ' + aiEsc(q.options[Q.picked[k]] || '—') + '<br>✓ '}${aiEsc(q.options[q.answer])}${q.explanation ? '<br>' + aiEsc(q.explanation) : ''}</small></div>`; }).join('')}</div>
+    </div></div>`;
+    setTimeout(() => { const fg = $('ai2-ring-fg'); if (fg) fg.style.strokeDashoffset = C * (1 - score / n); }, 60);
+    return;
+  }
+  const q = Q.qs[Q.i], done = Q.picked[Q.i] !== undefined, pick = Q.picked[Q.i];
+  el.innerHTML = `<div class="ai2-quiz">
+    <div class="ai2-qhead"><span>${aiEsc(Q.title || 'Quiz')}</span><span>Question ${Q.i + 1} of ${Q.qs.length}</span></div>
+    <div class="ai2-qbar">${Q.qs.map((x, k) => `<i class="${k < Q.i ? (Q.picked[k] === x.answer ? 'ok' : 'no') : k === Q.i ? 'cur' : ''}"></i>`).join('')}</div>
+    <div class="ai2-qcard"><p class="ai2-qtext">${campusAiInline(escHtml(q.q))}</p>
+      <div class="ai2-opts">${q.options.map((o, k) => `<button type="button" class="ai2-opt${done ? (k === q.answer ? ' correct' : k === pick ? ' wrong' : '') : ''}" data-k="${k}" ${done ? 'disabled' : ''}><span class="l">${L[k]}</span><span>${aiEsc(o)}</span></button>`).join('')}</div>
+      ${done ? `<div class="ai2-explain">${pick === q.answer ? aiCallout('tip', 'fa-circle-check', 'Correct', q.explanation || 'Nice one!') : aiCallout('warn', 'fa-circle-xmark', 'Not quite. The answer is ' + L[q.answer], q.explanation || q.options[q.answer])}</div>
+      <div class="ai2-qnext"><button type="button" class="ai2-btn pri" data-act="next">${Q.i + 1 >= Q.qs.length ? 'See results' : 'Next question'} <i class="fa-solid fa-arrow-right"></i></button></div>` : ''}
+    </div></div>`;
+}
+
+function aiAskInChat() {
+  const note = _aiN.sel; if (!note) return;
+  const attach = src => {
+    _campusAiNoteCtx = { title: note.title || 'note', text: String(src.text || '').slice(0, 9000) };
+    $('ai2-ctx-title').textContent = 'Asking about: ' + _campusAiNoteCtx.title; $('ai2-ctx').hidden = false;
+    const inp = $('campus-ai-input'); if (inp) inp.placeholder = 'Ask a question about this note…';
+    aiSwitchPane('chat');
+  };
+  if (note._ai) attach(note._ai); else aiNoteGetText(note).then(attach);
+}
+
+function openCampusAiForNote(note) {
+  openModal('modal-campus-ai');
+  ensureCampusAiConfig().then(async () => {
+    if (!_campusAiChatLoaded) { _campusAiChatLoaded = true; await loadCampusAiChat(); }
+    campusAiResetHero();
+  });
+  aiSwitchPane('notes');
+  const pick = () => { const m = _aiN.list.find(n => n.id === note.id) || note; aiSelectNote(m); };
+  if (_aiN.loaded) pick(); else aiLoadNotes().then(pick);
+}
+
+/* ───────── wiring ───────── */
+function campusAiAsk(text) { const inp = $('campus-ai-input'); if (!inp) return; inp.value = text; sendCampusAiMessage(); }
+function campusAiAutosize() { const t = $('campus-ai-input'); if (!t) return; t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 150) + 'px'; }
+
 async function clearCampusAiChat() {
   _campusAiHistory = [];
-  const wrap = $('campus-ai-messages');
-  if (wrap) wrap.innerHTML = `<div class="campus-ai-msg campus-ai-msg-bot">Chat cleared. What would you like to know about CampusVibes?</div>`;
+  const wrap = $('campus-ai-messages'); if (wrap) wrap.innerHTML = campusAiHeroHtml();
   try { await campusAiChatDocRef().delete(); } catch (e) {}
 }
 
 let _campusAiChatLoaded = false;
 $('campus-ai-btn')?.addEventListener('click', async () => {
   openModal('modal-campus-ai');
+  aiSwitchPane('chat');
   await ensureCampusAiConfig();
-  if (!_campusAiChatLoaded) {
-    _campusAiChatLoaded = true;
-    await loadCampusAiChat();
-  }
-  setTimeout(() => $('campus-ai-input')?.focus(), 150);
+  if (!_campusAiChatLoaded) { _campusAiChatLoaded = true; await loadCampusAiChat(); }
+  campusAiResetHero();
 });
-$('campus-ai-send')?.addEventListener('click', sendCampusAiMessage);
-$('campus-ai-input')?.addEventListener('keydown', e => {
-  if (e.key === 'Enter') { e.preventDefault(); sendCampusAiMessage(); }
-});
+$('campus-ai-send')?.addEventListener('click', () => { sendCampusAiMessage().then(campusAiAutosize); campusAiAutosize(); });
+$('campus-ai-input')?.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendCampusAiMessage(); setTimeout(campusAiAutosize, 0); } });
+$('campus-ai-input')?.addEventListener('input', campusAiAutosize);
 $('campus-ai-clear-btn')?.addEventListener('click', () => {
   if (!_campusAiHistory.length) return;
   if (confirm('Clear this chat history?')) clearCampusAiChat();
 });
+document.querySelectorAll('.ai2-tab').forEach(b => b.addEventListener('click', () => aiSwitchPane(b.dataset.pane)));
+$('ai2-ctx-x')?.addEventListener('click', () => { _campusAiNoteCtx = null; $('ai2-ctx').hidden = true; const i = $('campus-ai-input'); if (i) i.placeholder = 'Ask about your studies, songs, posts…'; });
+$('campus-ai-messages')?.addEventListener('click', e => {
+  const b = e.target.closest('.ai2-sugg button'); if (!b) return;
+  if (b.dataset.go) { aiSwitchPane(b.dataset.go); if (b.dataset.mode) { _aiN.pendingMode = b.dataset.mode; } return; }
+  if (b.dataset.fill) { const i = $('campus-ai-input'); i.value = b.dataset.fill; i.focus(); campusAiAutosize(); return; }
+  if (b.dataset.send) campusAiAsk(b.dataset.send);
+});
+$('ai2-note-search')?.addEventListener('input', e => { _aiN.q = e.target.value; aiRenderNoteList(); });
+$('ai2-note-list')?.addEventListener('click', e => {
+  const b = e.target.closest('.ai2-note'); if (!b) return;
+  const n = _aiN.list.find(x => x.id === b.dataset.id); if (!n) return;
+  const m = _aiN.pendingMode; _aiN.pendingMode = null; aiSelectNote(n, m);
+});
+$('ai2-work')?.addEventListener('click', e => {
+  if (e.target.closest('#ai2-back')) { $('ai2-notes').classList.remove('has-note'); return; }
+  const mode = e.target.closest('.ai2-mode'); if (mode) { aiRun(mode.dataset.mode); return; }
+  const retry = e.target.closest('[data-retry]'); if (retry) { aiRun(retry.dataset.retry); return; }
+  const opt = e.target.closest('.ai2-opt');
+  if (opt && _aiN.quiz && _aiN.quiz.picked[_aiN.quiz.i] === undefined) { _aiN.quiz.picked[_aiN.quiz.i] = +opt.dataset.k; aiRenderQuiz(); return; }
+  const act = e.target.closest('[data-act]'); if (!act) return;
+  const a = act.dataset.act, Q = _aiN.quiz;
+  if (a === 'next') { Q.i++; aiRenderQuiz(); aiScrollToResult(); }
+  else if (a === 'retry') { Q.i = 0; Q.picked = []; Q.qs.forEach(q => { const c = q.options[q.answer]; for (let k = q.options.length - 1; k > 0; k--) { const r = Math.floor(Math.random() * (k + 1)); [q.options[k], q.options[r]] = [q.options[r], q.options[k]]; } q.answer = q.options.indexOf(c); }); aiRenderQuiz(); }
+  else if (a === 'newquiz' || a === 'quiz') aiRun('quiz');
+  else if (a === 'summary' || a === 'redo') { if (a === 'redo') _aiN.sel && (_aiN.sel._summary = null); aiRun('summary'); }
+  else if (a === 'copy') { const t = _aiN.sel && _aiN.sel._summary; if (t) navigator.clipboard.writeText(t).then(() => toast('Summary copied', 'success')).catch(() => toast('Could not copy', 'error')); }
+  else if (a === 'chat') aiAskInChat();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('modal-campus-ai')?.classList.contains('open')) $('modal-campus-ai').classList.remove('open'); });
+campusAiResetHero();
+aiRenderWork();
+/* AI2_APP_END */
+
+firebase.auth().onAuthStateChanged(u => { if (u) setTimeout(prefetchClubSections, 2500); });
 
 </script>
 <script src="app.js"></script>
