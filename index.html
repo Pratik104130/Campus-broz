@@ -743,6 +743,67 @@
     .songs-empty i { font-size: 34px; margin-bottom: 12px; display: block; color: rgba(255,255,255,0.2); }
 
 
+
+    /* ── Listen together ── */
+    .songs-mini-player .smp-lt-btn { position: relative; }
+    .songs-mini-player .smp-lt-btn.on { color: #3ddc97; }
+    .songs-mini-player .smp-lt-btn.on::after { content: attr(data-count); position: absolute; top: -3px; right: -3px; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 8px; background: #3ddc97; color: #04210f; font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+    .songs-mini-player .smp-lt-btn.on[data-count=""]::after { display: none; }
+    .lt-pill { position: fixed; left: 12px; right: 12px; bottom: 76px; z-index: 62; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 20px; color: #fff;
+      background: linear-gradient(135deg, rgba(46,32,104,.97), rgba(16,20,44,.97)); border: 1px solid rgba(124,108,255,.6); box-shadow: 0 14px 40px rgba(0,0,0,.55), 0 0 0 1px rgba(34,211,197,.12); backdrop-filter: blur(14px); max-width: 440px; margin: 0 auto; }
+    @media (min-width: 769px) { .lt-pill { left: auto; right: 16px; width: 400px; margin: 0; } }
+    .lt-cover { width: 46px; height: 46px; border-radius: 12px; object-fit: cover; flex: none; background: #241d52; }
+    .lt-info { flex: 1; min-width: 0; }
+    .lt-live { display: flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #7ff0e4; }
+    .lt-live i { width: 7px; height: 7px; border-radius: 50%; background: #3ddc97; animation: ltPulse 1.6s infinite; flex: none; }
+    .lt-pill.lt-paused .lt-live i { background: #ffd166; animation: none; }
+    @keyframes ltPulse { 70% { box-shadow: 0 0 0 6px rgba(61,220,151,0); } 0% { box-shadow: 0 0 0 0 rgba(61,220,151,.6); } }
+    .lt-title { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lt-artist { font-size: 12px; color: rgba(255,255,255,.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lt-btn { border: 0; border-radius: 12px; padding: 9px 13px; font-weight: 700; font-size: 12.5px; cursor: pointer; color: #fff; background: linear-gradient(135deg, #6c5cff, #8b5cf6); flex: none; font-family: inherit; }
+    .lt-btn.lt-ghost { background: rgba(255,255,255,.1); padding: 9px 11px; }
+    .lt-btn.lt-leave { background: rgba(255,107,122,.2); color: #ffb3bb; }
+    .lt-overlay { position: fixed; inset: 0; z-index: 950; display: flex; align-items: flex-end; justify-content: center; background: rgba(4,4,12,.6); opacity: 0; transition: opacity .2s; }
+    .lt-overlay.show { opacity: 1; }
+    .lt-sheet { width: 100%; max-width: 520px; max-height: 88vh; max-height: 88dvh; overflow-y: auto; box-sizing: border-box; padding: 10px 18px max(18px, env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; color: #eeecfa;
+      background: linear-gradient(180deg, #1c1740, #11102a); border: 1px solid rgba(255,255,255,.1); border-bottom: 0; transform: translateY(30px); transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+    .lt-overlay.show .lt-sheet { transform: none; }
+    @media (min-width: 640px) { .lt-overlay { align-items: center; } .lt-sheet { border-radius: 26px; border-bottom: 1px solid rgba(255,255,255,.1); } }
+    .lt-grab { width: 42px; height: 4px; border-radius: 3px; background: rgba(255,255,255,.2); margin: 0 auto 14px; }
+    .lt-head { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
+    .lt-head h3 { margin: 0; font-size: 18px; color: #fff; } .lt-head p { margin: 2px 0 0; font-size: 12.5px; color: #a29fc4; line-height: 1.4; }
+    .lt-head-ic { width: 44px; height: 44px; border-radius: 14px; flex: none; display: flex; align-items: center; justify-content: center; color: #fff; background: linear-gradient(135deg, #6c5cff, #22d3c5); }
+    .lt-song { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 16px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08); }
+    .lt-song img { width: 46px; height: 46px; border-radius: 12px; object-fit: cover; background: #241d52; }
+    .lt-song strong { display: block; font-size: 14px; color: #fff; } .lt-song small { color: #a29fc4; font-size: 12px; }
+    .lt-live-box { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding: 12px 14px; border-radius: 16px; background: rgba(61,220,151,.1); border: 1px solid rgba(61,220,151,.35); }
+    .lt-live-box b { color: #8ff3c4; } .lt-live-box small { display: block; color: #a29fc4; font-size: 12px; margin-top: 2px; }
+    .lt-livedot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #3ddc97; margin-right: 4px; animation: ltPulse 1.6s infinite; }
+    .lt-sec { margin: 16px 2px 6px; font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #8d89b3; }
+    .lt-grp { margin: 10px 2px 4px; font-size: 12px; font-weight: 700; color: #b9b5da; }
+    .lt-list { max-height: 34vh; overflow-y: auto; }
+    .lt-load { padding: 18px; text-align: center; color: #8d89b3; font-size: 13px; }
+    .lt-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin-bottom: 6px; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid transparent; cursor: pointer; }
+    .lt-row:has(input:checked) { border-color: #6c5cff; background: rgba(108,92,255,.18); }
+    .lt-row input { position: absolute; opacity: 0; pointer-events: none; }
+    .lt-row-ic { font-size: 18px; width: 28px; text-align: center; } .lt-row-tx { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lt-chk { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,.3); flex: none; position: relative; }
+    .lt-row input:checked ~ .lt-chk { background: #6c5cff; border-color: #6c5cff; }
+    .lt-row input:checked ~ .lt-chk::after { content: ''; position: absolute; left: 6px; top: 2px; width: 6px; height: 11px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+    .lt-cta { width: 100%; margin-top: 14px; padding: 14px; border: 0; border-radius: 16px; font-weight: 800; font-size: 15px; color: #fff; cursor: pointer; font-family: inherit; background: linear-gradient(135deg, #6c5cff, #22d3c5); box-shadow: 0 8px 22px rgba(108,92,255,.4); }
+    .lt-cta:disabled { opacity: .4; box-shadow: none; cursor: not-allowed; }
+    .lt-card { display: flex; align-items: center; gap: 12px; min-width: 230px; max-width: 290px; padding: 10px; border-radius: 16px; cursor: pointer; color: #fff; text-align: left;
+      background: linear-gradient(135deg, #2c2070, #123a5e); border: 1px solid rgba(255,255,255,.16); }
+    .lt-card-cover { position: relative; width: 48px; height: 48px; border-radius: 12px; overflow: hidden; flex: none; background: #241d52; display: flex; align-items: center; justify-content: center; }
+    .lt-card-cover img { width: 100%; height: 100%; object-fit: cover; }
+    .lt-eq { position: absolute; inset: auto 0 3px 0; display: flex; gap: 2px; justify-content: center; align-items: flex-end; height: 14px; }
+    .lt-eq i { width: 3px; background: #7ff0e4; border-radius: 2px; animation: ltEq 1s ease-in-out infinite; }
+    .lt-eq i:nth-child(2) { animation-delay: .25s; } .lt-eq i:nth-child(3) { animation-delay: .5s; }
+    @keyframes ltEq { 0%,100% { height: 3px; } 50% { height: 13px; } }
+    .lt-card-info { flex: 1; min-width: 0; } .lt-card-tag { font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #7ff0e4; }
+    .lt-card-info strong { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .lt-card-info small { display: block; font-size: 11.5px; color: rgba(255,255,255,.65); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lt-join { padding: 8px 14px; border-radius: 99px; background: #fff; color: #1b1550; font-weight: 800; font-size: 12.5px; flex: none; }
+    @media (prefers-reduced-motion: reduce) { .lt-eq i, .lt-live i, .lt-livedot { animation: none; } .lt-sheet { transition: none; } }
     /* ── Songs: keep playing in other sections (floating mini player) ── */
     .songs-tabs .songs-bg-btn { width: 40px; height: auto; align-self: stretch; border-radius: 13px; }
     .songs-bg-btn { width: 38px; height: 38px; border-radius: 50%; flex: none; position: relative; display: flex; align-items: center; justify-content: center;
@@ -2584,6 +2645,13 @@ opacity: .4;
     }
     #call-overlay.has-remote-video .call-remote-video { display: block; }
     #call-overlay.has-remote-video .call-avatar-block { display: none; }
+    /* Peer turned their camera off: hide the frozen/black frame, show their avatar + a label */
+    #call-overlay.peer-cam-off .call-remote-video { display: none !important; }
+    #call-overlay.peer-cam-off .call-avatar-block { display: flex !important; }
+    .call-peer-cam-off-label { display: none; font-size: 12.5px; color: rgba(255,255,255,0.75); margin-top: 6px; }
+    #call-overlay.peer-cam-off .call-peer-cam-off-label { display: block; }
+    /* up to 5 buttons (mute, end, camera, flip, speaker) — wrap instead of overflowing small phones */
+    #call-controls-active { flex-wrap: wrap; gap: 14px 18px; max-width: 360px; }
     .call-local-video {
       position: absolute; top: env(safe-area-inset-top,18px); right: 16px;
       width: 96px; height: 128px; border-radius: 14px; object-fit: cover;
@@ -3558,7 +3626,10 @@ opacity: .4;
       text-shadow: 0 1px 4px rgba(0,0,0,0.5); font-size: 11px; font-weight: 700;
     }
     .reel-action-btn i { width: 27px; height: 27px; }
-    .reel-action-btn.liked i { color: #ff4d6d; fill: #ff4d6d; }
+    .reel-action-btn svg { width: 27px; height: 27px; }
+    .reel-action-btn.liked i, .reel-action-btn.liked svg { color: #ff4d6d; stroke: #ff4d6d; fill: #ff4d6d; }
+    .reel-action-btn.liked svg { animation: reelLikePop 0.35s cubic-bezier(.2,1.4,.4,1); }
+    @keyframes reelLikePop { 0% { transform: scale(0.6); } 100% { transform: scale(1); } }
     .reel-mute-btn {
       pointer-events: auto; position: absolute; top: calc(env(safe-area-inset-top, 0px) + 54px); right: 14px;
       z-index: 3; width: 32px; height: 32px; border-radius: 50%; border: none; cursor: pointer;
@@ -4403,6 +4474,7 @@ opacity: .4;
         <button class="smp-skip-btn" id="smp-prev-btn" title="Previous"><i class="fa-solid fa-backward-step"></i></button>
         <button class="smp-play-btn" id="smp-play-btn"><i class="fa-solid fa-pause"></i></button>
         <button class="smp-skip-btn" id="smp-next-btn" title="Next"><i class="fa-solid fa-forward-step"></i></button>
+        <button class="smp-skip-btn smp-lt-btn" id="smp-lt-btn" type="button" title="Listen together with friends"><i class="fa-solid fa-user-group"></i></button>
         <button class="smp-skip-btn smp-min-btn" id="smp-min-btn" type="button" title="Minimize"><i class="fa-solid fa-chevron-down"></i></button>
         <button class="smp-skip-btn smp-close-btn" id="smp-close-btn" type="button" title="Stop and close"><i class="fa-solid fa-xmark"></i></button>
       </div>
@@ -4991,6 +5063,11 @@ opacity: .4;
         <label class="settings-switch"><input type="checkbox" id="settings-notif-messages"><span class="settings-switch-track"></span></label>
       </div>
       <div class="settings-row settings-row-toggle">
+        <i data-lucide="mail"></i><span>Email Notifications</span>
+        <label class="settings-switch"><input type="checkbox" id="settings-notif-email"><span class="settings-switch-track"></span></label>
+      </div>
+      <div style="font-size:11.5px;color:var(--muted,#aaa);padding:0 2px 6px" id="settings-email-hint">We email you when someone sends you a message or reel while you're away (at most once per person every 30 minutes).</div>
+      <div class="settings-row settings-row-toggle">
         <i data-lucide="building-2"></i><span>Club Activity</span>
         <label class="settings-switch"><input type="checkbox" id="settings-notif-clubs"><span class="settings-switch-track"></span></label>
       </div>
@@ -5179,6 +5256,7 @@ opacity: .4;
       <div>
         <div class="call-peer-name" id="call-peer-name">Someone</div>
         <div class="call-status-text" id="call-status-text">Calling…</div>
+        <div class="call-peer-cam-off-label" id="call-peer-cam-off-label">📷 Camera off</div>
       </div>
     </div>
   </div>
@@ -5210,6 +5288,14 @@ opacity: .4;
     <div class="call-incoming-col" id="call-video-toggle-wrap" style="display:none">
       <button class="call-btn" id="call-video-btn" title="Camera"><i data-lucide="video"></i></button>
       <span class="call-btn-label" id="call-video-label">Camera</span>
+    </div>
+    <div class="call-incoming-col" id="call-flip-wrap" style="display:none">
+      <button class="call-btn" id="call-flip-btn" title="Switch camera"><i data-lucide="refresh-cw"></i></button>
+      <span class="call-btn-label">Flip</span>
+    </div>
+    <div class="call-incoming-col" id="call-speaker-wrap" style="display:none">
+      <button class="call-btn" id="call-speaker-btn" title="Audio output"><i data-lucide="volume-2"></i></button>
+      <span class="call-btn-label" id="call-speaker-label">Speaker</span>
     </div>
   </div>
 </div>
@@ -6489,6 +6575,7 @@ function startPresence(uid, profile) {
   });
 }
 function stopPresence() {
+  try { ltStopHosting(true); ltLeave(true); } catch (e) {}
   if (_presenceRef) { _presenceRef.update({ online: false, lastSeen: firebase.database.ServerValue.TIMESTAMP, currentClub: null }).catch(()=>{}); _presenceRef = null; }
   rtdb.ref('.info/connected').off();
 }
@@ -6752,6 +6839,7 @@ auth.onAuthStateChanged(async user => {
     // are fixed-position siblings of #app-screen, so hiding #app-screen
     // alone doesn't hide them. Close everything out first.
     document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+    resetReelsState();
     document.querySelectorAll('.reels-overlay.open').forEach(m => m.classList.remove('open'));
     document.querySelectorAll('.post-img-lightbox.open, .chat-img-lightbox.open').forEach(m => m.classList.remove('open'));
     document.querySelector('.reel-comments-sheet-overlay')?.remove();
@@ -7217,6 +7305,7 @@ function setupSettings() {
   const toggleIds = {
     'settings-notif-push':      'settings.pushEnabled',
     'settings-notif-messages':  'settings.messageNotifs',
+    'settings-notif-email':     'settings.emailNotifs',
     'settings-notif-clubs':     'settings.clubNotifs',
     'settings-privacy-private': 'settings.privateProfile',
     'settings-reels-autoplay-sound': 'settings.reelsAutoplaySound'
@@ -7254,6 +7343,8 @@ function openSettingsModal() {
   // Defaults: notifications on, private profile off
   $('settings-notif-push').checked      = s.pushEnabled      !== false;
   $('settings-notif-messages').checked  = s.messageNotifs    !== false;
+  $('settings-notif-email').checked     = s.emailNotifs      !== false;
+  const eh = $('settings-email-hint'); if (eh) eh.textContent = currentUser && currentUser.email ? 'We email ' + currentUser.email + ' when someone sends you a message or reel while you\'re away (at most once per person every 30 minutes).' : 'We email you when someone sends you a message or reel while you\'re away.';
   $('settings-notif-clubs').checked     = s.clubNotifs       !== false;
   $('settings-privacy-private').checked = s.privateProfile   === true;
   $('settings-reels-autoplay-sound').checked = s.reelsAutoplaySound === true;
@@ -7403,8 +7494,8 @@ let _songsPlayCounted = new Set(); // song ids already counted this session, so 
 
 
 // ── Songs keep playing while you use other sections ──
-let _songsBgPlay = localStorage.getItem('songsBgPlay') !== '0';   // default ON; the headphones button in Songs toggles it
-let _smpCollapsed = sessionStorage.getItem('smpCollapsed') === '1';
+var _songsBgPlay = localStorage.getItem('songsBgPlay') !== '0';   // default ON; the headphones button in Songs toggles it
+var _smpCollapsed = sessionStorage.getItem('smpCollapsed') === '1';
 
 function smpSyncBgButton() {
   const b = $('songs-bg-btn'); if (!b) return;
@@ -7420,7 +7511,7 @@ function smpUpdateVisibility(view) {
   if (p.parentElement !== document.body) document.body.appendChild(p);   // lives outside #view-songs so it survives section changes
   view = view || (document.querySelector('.view.active')?.id || '').replace('view-', '');
   const onSongs = view === 'songs';
-  const show = !!_currentSongId && (onSongs || _songsBgPlay);
+  const show = !!_currentSongId && (onSongs || _songsBgPlay) && !LT_LISTEN;
   p.style.display = show ? 'flex' : 'none';
   p.classList.toggle('smp-floating', show && !onSongs);
   p.classList.toggle('smp-collapsed', show && !onSongs && _smpCollapsed);
@@ -7433,6 +7524,7 @@ function smpUpdateVisibility(view) {
 window.addEventListener('resize', () => smpUpdateVisibility());
 
 function smpStopAndHide() {
+  ltStopHosting(true);
   if (_songsAudioEl) { _songsAudioEl.pause(); _songsAudioEl.removeAttribute('src'); try { _songsAudioEl.load(); } catch (e) {} }
   _currentSongId = null;
   const p = $('songs-mini-player'); if (p) { p.style.display = 'none'; p.classList.remove('smp-floating', 'smp-collapsed', 'smp-playing'); }
@@ -7452,6 +7544,229 @@ function smpSetMediaSession(song) {
     navigator.mediaSession.setActionHandler('nexttrack', () => playSongOffset(1, false));
   } catch (e) {}
 }
+
+/* LT_START — Listen together: host broadcasts playback state, friends hear the same song in sync */
+// Session state lives at presence/{hostUid}/listen (a place the app already writes to), so no new database
+// rules are needed. Everyone compares against the Realtime Database server clock, so phones with a wrong
+// clock still line up: target position = host position + (serverNow - time the host wrote it).
+var _ltOffset = 0, _ltClockOn = false, LT_HOST = null, LT_LISTEN = null;   // var: referenced from code that may run before this line
+const LT_SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+const ltNow = () => Date.now() + _ltOffset;
+const ltSessionRef = uid => rtdb.ref('presence/' + uid + '/listen');
+function ltInitClock() {
+  if (_ltClockOn) return; _ltClockOn = true;
+  try { rtdb.ref('.info/serverTimeOffset').on('value', s => { _ltOffset = s.val() || 0; }); } catch (e) {}
+}
+
+/* ───────── host ───────── */
+function ltSongNow() {
+  const a = _songsAudioEl;
+  if (!a || !_currentSongId || !(a.currentSrc || a.src)) return null;
+  let img = $('smp-cover')?.getAttribute('src') || '';
+  if (!img || img.startsWith('data:')) img = '';
+  return { id: _currentSongId, title: $('smp-title')?.textContent || 'Song', artist: $('smp-artist')?.textContent || '', imageUrl: img, audioUrl: a.currentSrc || a.src };
+}
+function ltPublish() {
+  const h = LT_HOST, a = _songsAudioEl; if (!h || !a) return Promise.resolve();
+  const song = ltSongNow(); if (!song) return Promise.resolve();
+  return ltSessionRef(currentUser.uid).set({
+    sid: h.sid, host: currentUser.uid, hostName: currentUserData.name || 'A friend', song,
+    playing: !a.paused && !a.ended, pos: a.currentTime || 0, t: ltNow(), v: ++h.v
+  });
+}
+async function ltStartHosting(dests) {
+  const song = ltSongNow();
+  if (!song) { toast('Play a song first 🎵', 'error'); return false; }
+  ltInitClock();
+  if (LT_LISTEN) ltLeave(true);
+  if (LT_HOST) ltStopHosting(true);
+  const a = _songsAudioEl, h = LT_HOST = { sid: Math.random().toString(36).slice(2, 10), v: 0, count: 0 };
+  try { await ltSessionRef(currentUser.uid).onDisconnect().remove(); await ltPublish(); }
+  catch (e) { LT_HOST = null; console.warn('LT start failed', e); toast('Couldn’t start the session. The Realtime Database rules must allow presence/{uid}/listen.', 'error'); return false; }
+  h.fn = () => { clearTimeout(h.deb); h.deb = setTimeout(() => ltPublish().catch(() => {}), 150); };
+  ['play', 'pause', 'seeked', 'loadedmetadata', 'ended'].forEach(ev => a.addEventListener(ev, h.fn));
+  h.hb = setInterval(() => { if (!a.paused) ltPublish().catch(() => {}); }, 12000);   // keeps late joiners and drift honest
+  try { h.q = rtdb.ref('presence').orderByChild('listeningTo').equalTo(h.sid); h.cb = s => { h.count = s.numChildren(); ltSyncUi(); }; h.q.on('value', h.cb); } catch (e) {}
+  for (const d of dests || []) { try { await ltSendInvite(d, song); } catch (e) { console.warn('LT invite failed', e); } }
+  ltSyncUi(); toast('Listening session started 🎧', 'success');
+  return true;
+}
+function ltStopHosting(silent) {
+  const h = LT_HOST; if (!h) return; LT_HOST = null;
+  clearTimeout(h.deb); clearInterval(h.hb);
+  const a = _songsAudioEl; if (a && h.fn) ['play', 'pause', 'seeked', 'loadedmetadata', 'ended'].forEach(ev => a.removeEventListener(ev, h.fn));
+  try { h.q && h.q.off('value', h.cb); } catch (e) {}
+  try { ltSessionRef(currentUser.uid).remove().catch(() => {}); ltSessionRef(currentUser.uid).onDisconnect().cancel().catch(() => {}); } catch (e) {}
+  ltSyncUi(); if (!silent) toast('Session ended', 'info');
+}
+async function ltSendInvite(d, song) {
+  const invite = { host: currentUser.uid, hostName: currentUserData.name || 'A friend', sid: LT_HOST.sid, title: song.title, artist: song.artist || '', img: song.imageUrl || '' };
+  const text = '🎧 ' + (currentUserData.name || 'A friend') + ' is listening to ' + song.title;
+  if (d.kind === 'chat') await sendChatMessage(d.id, text, '', false, false, 0, null, d.otherUid || null, { listenInvite: invite });
+  else await rtdb.ref('clubChats/' + d.id + '/messages').push({ uid: currentUser.uid, name: currentUserData.name || 'Student', avatar: currentUserData.avatar || '', profilePic: currentUserData.profilePic || null, text, ts: Date.now(), listenInvite: invite });
+}
+
+/* ───────── listener ───────── */
+async function ltJoin(hostUid, sid) {
+  if (!hostUid || !sid) return;
+  if (hostUid === currentUser.uid) { toast('That’s your own session 🙂', 'info'); return; }
+  if (LT_LISTEN && LT_LISTEN.host === hostUid && LT_LISTEN.sid === sid) return;
+  ltInitClock();
+  if (LT_LISTEN) ltLeave(true);
+  if (LT_HOST) ltStopHosting(true);
+  if (_songsAudioEl && !_songsAudioEl.paused) { _songsAudioEl.pause(); updateMiniPlayerPlayIcon(); }
+  const audio = new Audio(); audio.preload = 'auto'; audio.setAttribute('playsinline', '');
+  audio.src = LT_SILENT; audio.play().catch(() => {});                 // unlocks playback inside this tap
+  const L = LT_LISTEN = { host: hostUid, sid, audio, state: null, songId: null, blocked: false, ref: ltSessionRef(hostUid) };
+  audio.onloadedmetadata = () => ltApply(true);
+  audio.oncanplay = () => { if (L.fresh) { L.fresh = false; ltApply(true); } };
+  L.cb = s => ltOnState(s.val());
+  L.ref.on('value', L.cb, () => { toast('Couldn’t reach that session', 'error'); ltLeave(true); });
+  try { rtdb.ref('presence/' + currentUser.uid).update({ listeningTo: sid }); rtdb.ref('presence/' + currentUser.uid + '/listeningTo').onDisconnect().remove(); } catch (e) {}
+  L.tick = setInterval(() => ltApply(false), 1500);
+  L.giveUp = setTimeout(() => { if (LT_LISTEN === L && !L.state) { toast('Couldn’t connect to that session', 'error'); ltLeave(true); } }, 8000);
+  ltBuildPill(); smpUpdateVisibility && smpUpdateVisibility();
+}
+function ltOnState(st) {
+  const L = LT_LISTEN; if (!L) return;
+  if (!st || st.sid !== L.sid || !st.song) { toast('This listening session has ended', 'info'); ltLeave(true); return; }
+  clearTimeout(L.giveUp); L.state = st; ltUpdatePill();
+  if (L.songId !== st.song.id) { L.songId = st.song.id; L.fresh = true; L.audio.src = st.song.audioUrl; L.audio.load(); return; }
+  ltApply(false);
+}
+const ltTarget = L => L.state.pos + (L.state.playing ? (ltNow() - L.state.t) / 1000 : 0);
+function ltApply(force) {
+  const L = LT_LISTEN; if (!L || !L.state) return;
+  const a = L.audio, st = L.state;
+  if (!a.src || a.src === LT_SILENT) return;
+  const tgt = Math.max(0, ltTarget(L));
+  if (st.playing) {
+    if (a.readyState >= 1 && !a.seeking && (force || Math.abs(a.currentTime - tgt) > 0.8) && (!a.duration || tgt < a.duration)) { try { a.currentTime = tgt; } catch (e) {} }
+    if (a.paused) a.play().then(() => { if (L.blocked) { L.blocked = false; ltUpdatePill(); } }).catch(() => { if (!L.blocked) { L.blocked = true; ltUpdatePill(); } });
+  } else {
+    if (!a.paused) a.pause();
+    if (a.readyState >= 1 && Math.abs(a.currentTime - st.pos) > 0.3) { try { a.currentTime = st.pos; } catch (e) {} }
+  }
+}
+function ltLeave(silent) {
+  const L = LT_LISTEN; if (!L) return; LT_LISTEN = null;
+  clearInterval(L.tick); clearTimeout(L.giveUp);
+  try { L.ref.off('value', L.cb); } catch (e) {}
+  try { L.audio.pause(); L.audio.removeAttribute('src'); L.audio.load(); } catch (e) {}
+  try { rtdb.ref('presence/' + currentUser.uid + '/listeningTo').remove().catch(() => {}); rtdb.ref('presence/' + currentUser.uid + '/listeningTo').onDisconnect().cancel().catch(() => {}); } catch (e) {}
+  document.getElementById('lt-pill')?.remove();
+  if (typeof smpUpdateVisibility === 'function') smpUpdateVisibility();
+  if (!silent) toast('Left the session', 'info');
+}
+
+/* ───────── listener pill ───────── */
+function ltBuildPill() {
+  document.getElementById('lt-pill')?.remove();
+  const p = document.createElement('div'); p.id = 'lt-pill'; p.className = 'lt-pill';
+  p.innerHTML = `<img class="lt-cover" id="lt-cover" alt=""><div class="lt-info"><div class="lt-live"><i></i><span id="lt-with">LIVE</span></div><div class="lt-title" id="lt-title">Connecting…</div><div class="lt-artist" id="lt-artist"></div></div>
+    <button type="button" class="lt-btn" id="lt-tap" style="display:none">Tap to listen</button>
+    <button type="button" class="lt-btn lt-ghost" id="lt-mute" title="Mute"><i class="fa-solid fa-volume-high"></i></button>
+    <button type="button" class="lt-btn lt-leave" id="lt-leave">Leave</button>`;
+  document.body.appendChild(p);
+  const nav = document.querySelector('.mobile-nav');
+  const navH = (nav && getComputedStyle(nav).display !== 'none') ? nav.getBoundingClientRect().height : 0;
+  p.style.bottom = (navH + 10) + 'px';
+  p.querySelector('#lt-leave').onclick = () => ltLeave(false);
+  p.querySelector('#lt-tap').onclick = () => ltApply(true);
+  p.querySelector('#lt-mute').onclick = e => {
+    const a = LT_LISTEN && LT_LISTEN.audio; if (!a) return; a.muted = !a.muted;
+    e.currentTarget.innerHTML = '<i class="fa-solid ' + (a.muted ? 'fa-volume-xmark' : 'fa-volume-high') + '"></i>';
+  };
+}
+function ltUpdatePill() {
+  const L = LT_LISTEN, p = document.getElementById('lt-pill'); if (!L || !p || !L.state) return;
+  const st = L.state;
+  p.querySelector('#lt-title').textContent = st.song.title || 'Song';
+  p.querySelector('#lt-artist').textContent = st.song.artist || '';
+  p.querySelector('#lt-with').textContent = 'LIVE · with ' + (st.hostName || 'a friend');
+  const c = p.querySelector('#lt-cover'); const img = st.song.imageUrl || DEFAULT_AVATAR; if (c.getAttribute('src') !== img) c.src = img;
+  p.classList.toggle('lt-paused', !st.playing);
+  p.querySelector('#lt-tap').style.display = L.blocked ? '' : 'none';
+}
+
+/* ───────── host sheet (choose where to share) ───────── */
+const _ltNameCache = {};
+async function ltLoadDestinations() {
+  const out = { clubs: [], chats: [] };
+  const clubIds = (currentUserData.clubs || []).slice(0, 15);
+  await Promise.all(clubIds.map(async id => {
+    try {
+      if (!_ltNameCache['c' + id]) { const s = await db.collection('clubs').doc(id).get(); _ltNameCache['c' + id] = (s.exists && s.data().name) || 'Club'; }
+      out.clubs.push({ kind: 'club', id, label: _ltNameCache['c' + id] });
+    } catch (e) {}
+  }));
+  try {
+    const snap = await db.collection('chats').where('members', 'array-contains', currentUser.uid).get();
+    const docs = snap.docs.filter(d => !(d.data().deletedFor || []).includes(currentUser.uid))
+      .sort((a, b) => (b.data().lastMessageAt?.toMillis?.() || 0) - (a.data().lastMessageAt?.toMillis?.() || 0)).slice(0, 15);
+    await Promise.all(docs.map(async doc => {
+      const d = doc.data();
+      if (d.isGroup) { out.chats.push({ kind: 'chat', id: doc.id, label: d.groupName || 'Group', group: true, ts: d.lastMessageAt?.toMillis?.() || 0 }); return; }
+      const other = (d.members || []).find(m => m !== currentUser.uid); if (!other) return;
+      let name = d.memberInfo?.[other]?.name || _ltNameCache['u' + other];
+      if (!name) { try { const u = await db.collection('users').doc(other).get(); name = (u.exists && u.data().name) || 'Friend'; } catch (e) { name = 'Friend'; } _ltNameCache['u' + other] = name; }
+      out.chats.push({ kind: 'chat', id: doc.id, label: name, otherUid: other, ts: d.lastMessageAt?.toMillis?.() || 0 });
+    }));
+    out.chats.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  } catch (e) { console.warn('LT chats failed', e); }
+  return out;
+}
+
+async function ltOpenSheet() {
+  const song = ltSongNow();
+  if (!song) { toast('Play a song first 🎵', 'info'); return; }
+  document.getElementById('lt-overlay')?.remove();
+  const ov = document.createElement('div'); ov.id = 'lt-overlay'; ov.className = 'lt-overlay';
+  const close = () => { ov.classList.remove('show'); setTimeout(() => ov.remove(), 200); };
+  ov.addEventListener('click', e => { if (e.target === ov) close(); });
+  const live = !!LT_HOST;
+  ov.innerHTML = `<div class="lt-sheet" role="dialog" aria-label="Listen together"><div class="lt-grab"></div>
+    <div class="lt-head"><div class="lt-head-ic"><i class="fa-solid fa-user-group"></i></div><div><h3>Listen together</h3><p>Friends join with one tap and hear the same song in sync.</p></div></div>
+    <div class="lt-song"><img src="${escHtml(song.imageUrl || DEFAULT_AVATAR)}" alt=""><div><strong>${escHtml(song.title)}</strong><small>${escHtml(song.artist || '')}</small></div></div>
+    ${live ? `<div class="lt-live-box"><div><span class="lt-livedot"></span> <b>Session live</b><small id="lt-count">${LT_HOST.count} listening</small></div><button type="button" class="lt-btn lt-leave" id="lt-stop">Stop session</button></div>` : ''}
+    <div class="lt-sec">${live ? 'Share it in more places' : 'Send an invite to'}</div>
+    <div class="lt-list" id="lt-list"><div class="lt-load">Loading your chats and clubs…</div></div>
+    <button type="button" class="lt-cta" id="lt-go" disabled>${live ? 'Send invites' : 'Start session'}</button></div>`;
+  document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add('show'));
+  ov.querySelector('#lt-stop')?.addEventListener('click', () => { ltStopHosting(false); close(); });
+  const dest = await ltLoadDestinations();
+  const list = ov.querySelector('#lt-list'); if (!list) return;
+  const rows = (arr, title) => arr.length ? `<div class="lt-grp">${title}</div>` + arr.map((d, i) => `<label class="lt-row"><input type="checkbox" data-k="${d.kind}:${i}"><span class="lt-row-ic">${d.kind === 'club' ? '🏛️' : (d.group ? '👥' : '💬')}</span><span class="lt-row-tx">${escHtml(d.label)}</span><span class="lt-chk"></span></label>`).join('') : '';
+  list.innerHTML = rows(dest.clubs, 'Clubs') + rows(dest.chats, 'Chats') || '<div class="lt-load">No chats or clubs yet.</div>';
+  const go = ov.querySelector('#lt-go');
+  const refresh = () => { go.disabled = !list.querySelector('input:checked'); };
+  list.addEventListener('change', refresh);
+  go.addEventListener('click', async () => {
+    const picks = [...list.querySelectorAll('input:checked')].map(i => { const [k, n] = i.dataset.k.split(':'); return (k === 'club' ? dest.clubs : dest.chats)[+n]; });
+    go.disabled = true; go.textContent = 'Starting…';
+    if (LT_HOST) { for (const d of picks) { try { await ltSendInvite(d, song); } catch (e) {} } toast('Invites sent 🎧', 'success'); }
+    else await ltStartHosting(picks);
+    close();
+  });
+}
+
+function ltSyncUi() {
+  const b = document.getElementById('smp-lt-btn');
+  if (b) { b.classList.toggle('on', !!LT_HOST); b.dataset.count = LT_HOST && LT_HOST.count ? LT_HOST.count : ''; }
+  const c = document.getElementById('lt-count'); if (c && LT_HOST) c.textContent = LT_HOST.count + ' listening';
+}
+
+function ltInviteCardHtml(inv) {
+  return `<div class="lt-card" role="button" tabindex="0" data-host="${escHtml(inv.host || '')}" data-sid="${escHtml(inv.sid || '')}">
+    <div class="lt-card-cover">${inv.img ? `<img src="${escHtml(inv.img)}" alt="">` : '<i class="fa-solid fa-music"></i>'}<span class="lt-eq"><i></i><i></i><i></i></span></div>
+    <div class="lt-card-info"><div class="lt-card-tag">🎧 Listen together</div><strong>${escHtml(inv.title || 'Song')}</strong><small>${escHtml((inv.artist ? inv.artist + ' · ' : '') + (inv.hostName || ''))}</small></div>
+    <span class="lt-join">Join</span></div>`;
+}
+document.addEventListener('click', e => {
+  const c = e.target.closest('.lt-card'); if (c) { e.preventDefault(); ltJoin(c.dataset.host, c.dataset.sid); return; }
+  if (e.target.closest('#smp-lt-btn')) { e.stopPropagation(); ltOpenSheet(); }
+}, true);
+/* LT_END */
 
 function watchSongsFeed() {
   if (_songsUnsub) return; // already watching
@@ -7798,6 +8113,7 @@ function playSongOffset(dir, autoAdvance) {
 }
 
 function toggleSongPlayback(song) {
+  if (LT_LISTEN) ltLeave(true);            // starting your own song leaves a shared session
   const audio = ensureSongsAudioEl();
   if (_currentSongId === song.id) {
     // Same track — just toggle play/pause
@@ -11284,7 +11600,7 @@ function buildClubMsgBubble(m, key, clubId, isPrivileged) {
     ${!mine ? `<div class="msg-avatar">${renderAvatarHtml(m.avatar, m.profilePic, 32)}</div>` : ''}
     <div class="msg-inner">
       ${!mine ? `<div style="font-size:11.5px;font-weight:700;color:#c9b8ff;margin:0 4px 3px">${escHtml(m.name||'Student')}</div>` : ''}
-      <div class="msg-bubble">${escHtml(m.text || '')}</div>
+      <div class="msg-bubble">${m.listenInvite ? ltInviteCardHtml(m.listenInvite) : escHtml(m.text || '')}</div>
       <div class="msg-time">${new Date(m.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</div>
     </div>
     ${canDelete ? `<button class="msg-delete-btn" style="display:none" data-key="${key}" title="${mine ? 'Delete' : 'Delete (moderator)'}"><i data-lucide="trash-2"></i></button>` : ''}`;
@@ -17047,6 +17363,15 @@ const CALL_RTC_CONFIG = { iceServers: [
 ]};
 const CALL_RING_TIMEOUT_MS = 45000;
 let activeCall = null;           // the live call session (caller or callee side), or null
+
+// Offset between this device's clock and Firebase's server clock. Call
+// timestamps (createdAt) come from the server, so comparing them against a
+// wrong phone clock made incoming calls look stale and get ignored.
+let _serverTimeOffset = 0;
+try {
+  rtdb.ref('.info/serverTimeOffset').on('value', snap => { _serverTimeOffset = Number(snap.val()) || 0; });
+} catch (e) {}
+function callNowMs() { return Date.now() + _serverTimeOffset; }
 let _incomingCallListener = null; // app-wide listener for calls addressed to me
 
 // ── Fallback watchdog: if the peer connection itself reports the link is
@@ -17112,8 +17437,19 @@ function listenForIncomingCalls() {
         }
         // Ignore stale "ringing" docs left over from a dropped connection —
         // only react to calls that started recently.
-        const createdMs = d.createdAt?.toMillis ? d.createdAt.toMillis() : Date.now();
-        if (Date.now() - createdMs > CALL_RING_TIMEOUT_MS) {
+        const createdMs = d.createdAt?.toMillis ? d.createdAt.toMillis() : callNowMs();
+        if (callNowMs() - createdMs > CALL_RING_TIMEOUT_MS) {
+          return;
+        }
+        // Both people tapped "call" at the same moment (same chat = same call
+        // doc). Instead of both getting "busy", one side keeps calling and the
+        // other (higher uid) drops its attempt and answers theirs.
+        if (activeCall && activeCall.role === 'caller' && activeCall.status === 'ringing' &&
+            activeCall.chatId === chatId && activeCall.otherUid === d.callerUid) {
+          if (currentUser.uid > d.callerUid) {
+            toast('You both called at once — connecting you…', 'info');
+            yieldToIncomingCall(chatId, d);
+          }
           return;
         }
         if (activeCall) {
@@ -17133,6 +17469,14 @@ function listenForIncomingCalls() {
         toast('Call listener error: ' + err.message, 'error');
       }
     });
+}
+
+// Drops my own outgoing attempt (without touching the shared call doc, which
+// now holds the other person's call) and answers theirs.
+function yieldToIncomingCall(chatId, d) {
+  cleanupCallSession();
+  showIncomingCall(chatId, d);
+  acceptCall(activeCall);
 }
 
 // Safety valve: if something ever gets stuck (an unhandled error mid-call
@@ -17200,6 +17544,22 @@ function stopRingtone(session) {
 }
 
 // ── Caller: start a call ──
+// Gets the mic (and camera for video calls). If the camera is denied or
+// missing, falls back to mic-only instead of failing the whole call.
+// Returns { stream, cameraFailed } or throws if even the mic is unavailable.
+async function getCallMedia(wantVideo) {
+  const audio = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+  if (!wantVideo) return { stream: await navigator.mediaDevices.getUserMedia({ audio, video: false }), cameraFailed: false };
+  try {
+    return { stream: await navigator.mediaDevices.getUserMedia({ audio, video: { facingMode: 'user', width: { ideal: 480 } } }), cameraFailed: false };
+  } catch (e) {
+    return { stream: await navigator.mediaDevices.getUserMedia({ audio, video: false }), cameraFailed: true };
+  }
+}
+function sessionHasCamera(session) {
+  return !!(session && session.localStream && session.localStream.getVideoTracks().length);
+}
+
 async function startCall(chatId, otherUid, otherInfo, type) {
   if (!otherUid) { toast('Calling isn\'t available in this chat.', 'error'); return; }
   if (isBlocked(otherUid)) { toast('You can\'t call this user.', 'error'); return; }
@@ -17207,14 +17567,17 @@ async function startCall(chatId, otherUid, otherInfo, type) {
 
   let localStream;
   try {
-    localStream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-      video: type === 'video' ? { facingMode: 'user', width: { ideal: 480 } } : false
-    });
+    const media = await getCallMedia(type === 'video');
+    localStream = media.stream;
+    if (media.cameraFailed) {
+      type = 'audio'; // no camera — place it as a voice call so the other person isn't waiting for video
+      toast('Camera unavailable — starting a voice call instead', 'info');
+    }
   } catch (e) {
-    toast(type === 'video' ? 'Camera/mic access denied.' : 'Mic access denied.', 'error');
+    toast('Mic access denied.', 'error');
     return;
   }
+  if (activeCall) { localStream.getTracks().forEach(t => t.stop()); return; } // another call started meanwhile
 
   const callDocRef = db.collection('calls').doc(chatId);
   const session = {
@@ -17243,7 +17606,9 @@ async function startCall(chatId, otherUid, otherInfo, type) {
   try {
     offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
-    await callDocRef.set({
+    // Cancelled / replaced (e.g. we yielded to the other person's call) while setting up.
+    if (activeCall !== session) { try { pc.close(); } catch (e) {} return; }
+    const callPayload = {
       chatId, type, status: 'ringing',
       callerUid: currentUser.uid,
       callerName: currentUserData?.name || currentUser.displayName || 'Student',
@@ -17262,8 +17627,30 @@ async function startCall(chatId, otherUid, otherInfo, type) {
       // actual bug causing every call to fail with "invalid data" before
       // ever reaching the callee.
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    // Write in a transaction so we never overwrite a fresh call the other
+    // person just placed to us (both-call-at-once case).
+    const outcome = await db.runTransaction(async tx => {
+      const snap = await tx.get(callDocRef);
+      if (snap.exists) {
+        const ex = snap.data();
+        const exMs = ex.createdAt && ex.createdAt.toMillis ? ex.createdAt.toMillis() : 0;
+        const fresh = exMs && (callNowMs() - exMs) < CALL_RING_TIMEOUT_MS;
+        if (ex.status === 'ringing' && ex.callerUid && ex.callerUid !== currentUser.uid &&
+            ex.calleeUid === currentUser.uid && fresh && currentUser.uid > ex.callerUid) {
+          return { yieldTo: ex };
+        }
+      }
+      tx.set(callDocRef, callPayload);
+      return { ok: true };
     });
+    if (outcome.yieldTo) {
+      toast('You both called at once — connecting you…', 'info');
+      yieldToIncomingCall(chatId, outcome.yieldTo);
+      return;
+    }
   } catch (e) {
+    if (activeCall !== session) return; // already replaced by another call — don't touch it
     // Anything failing here (WebRTC offer creation or the Firestore write)
     // must still clear activeCall — otherwise every future incoming call on
     // this device silently gets auto-declined as "busy" forever, with no
@@ -17277,7 +17664,9 @@ async function startCall(chatId, otherUid, otherInfo, type) {
 
   session.unsubCallDoc = callDocRef.onSnapshot(async doc => {
     const d = doc.data();
-    if (!d || !activeCall || activeCall.chatId !== chatId) return;
+    if (!d || !activeCall || activeCall !== session) return;
+    if (d.callerUid && d.callerUid !== currentUser.uid) return; // doc now belongs to the other person's call
+    if (typeof d.calleeVideoOn === 'boolean') setPeerCamera(session, d.calleeVideoOn);
     if (d.status === 'accepted' && d.answer && !session.remoteDescSet) {
       session.remoteDescSet = true;
       await pc.setRemoteDescription(new RTCSessionDescription(d.answer));
@@ -17350,6 +17739,7 @@ function showIncomingCall(chatId, d) {
   session.unsubCallDoc = callDocRef.onSnapshot(doc => {
     const dd = doc.data();
     if (!dd || !activeCall || activeCall.chatId !== chatId) return;
+    if (typeof dd.callerVideoOn === 'boolean') setPeerCamera(session, dd.callerVideoOn);
     if (dd.status === 'missed' || dd.status === 'cancelled' || dd.status === 'ended') {
       cleanupCallSession();
     }
@@ -17359,6 +17749,7 @@ function showIncomingCall(chatId, d) {
     cleanupCallSession();
   });
 
+  pauseMediaForCall();
   const overlay = callOverlayEl();
   overlay.className = 'open ringing';
   renderCallPeer(session.otherName, session.otherAvatar, session.otherPic);
@@ -17373,19 +17764,36 @@ function showIncomingCall(chatId, d) {
 }
 
 async function acceptCall(session) {
+  // Ignore double-taps and taps on a call that's already gone.
+  if (!session || session._accepting || activeCall !== session) return;
+  session._accepting = true;
   stopRingtone(session);
-  let localStream;
+
+  // Releases anything we grabbed if the call was cancelled/declined while we
+  // were still waiting on permission prompts or the network.
+  const abort = () => {
+    try { if (session.unsubCandidates) session.unsubCandidates(); } catch (e) {}
+    try { if (session.pc) session.pc.close(); } catch (e) {}
+    try { if (session.localStream) session.localStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+  };
+
+  let localStream, cameraFailed = false;
   try {
-    localStream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-      video: session.type === 'video' ? { facingMode: 'user', width: { ideal: 480 } } : false
-    });
+    const media = await getCallMedia(session.type === 'video');
+    localStream = media.stream;
+    cameraFailed = media.cameraFailed;
   } catch (e) {
-    toast(session.type === 'video' ? 'Camera/mic access denied.' : 'Mic access denied.', 'error');
-    declineCall(session);
+    toast('Mic access denied.', 'error');
+    if (activeCall === session) declineCall(session);
     return;
   }
   session.localStream = localStream;
+  // Declined / cancelled while the permission prompt was open → don't connect.
+  if (activeCall !== session) { abort(); return; }
+  if (cameraFailed) {
+    session.videoOn = false;
+    toast('Camera unavailable — joined with voice only', 'info');
+  }
 
   const pc = new RTCPeerConnection(CALL_RTC_CONFIG);
   session.pc = pc;
@@ -17399,6 +17807,17 @@ async function acceptCall(session) {
     await pc.setRemoteDescription(new RTCSessionDescription(session.offer));
     answer = await pc.createAnswer();
     await pc.setLocalDescription(answer);
+    if (activeCall !== session) { abort(); return; }
+
+    // Make sure the caller hasn't cancelled in the meantime, so we never
+    // overwrite a 'cancelled'/'declined'/'ended' status with 'accepted'.
+    const cur = await session.callDocRef.get();
+    if (activeCall !== session) { abort(); return; }
+    if (!cur.exists || cur.data().status !== 'ringing') {
+      abort();
+      cleanupCallSession();
+      return;
+    }
 
     session.unsubCandidates = session.callDocRef.collection('candidatesCaller').onSnapshot(csnap => {
       csnap.docChanges().forEach(cc => { if (cc.type === 'added') pc.addIceCandidate(new RTCIceCandidate(cc.doc.data())).catch(()=>{}); });
@@ -17418,6 +17837,7 @@ async function acceptCall(session) {
     return;
   }
 
+  if (activeCall !== session) { abort(); return; }
   session.status = 'active';
   session.startedAt = Date.now();
   showCallOverlayActive(session);
@@ -17448,7 +17868,8 @@ function endCall() {
   // (attachConnectionWatchdog) and startCallDocWatchdog poll are the
   // last-resort fallbacks if this message never gets through at all.
   try {
-    const payload = { status: 'ended', endedAt: firebase.firestore.FieldValue.serverTimestamp(), endedBy: currentUser.uid };
+    const cancelledWhileRinging = session.role === 'caller' && session.status === 'ringing';
+    const payload = { status: cancelledWhileRinging ? 'cancelled' : 'ended', endedAt: firebase.firestore.FieldValue.serverTimestamp(), endedBy: currentUser.uid };
     session.callDocRef.update(payload).catch(err => {
       console.warn('[calls] endCall update() failed, retrying with set(merge):', err);
       session.callDocRef.set(payload, { merge: true }).catch(err2 => {
@@ -17459,11 +17880,44 @@ function endCall() {
   // The tap itself must always close *this* device's screen, regardless of
   // whether the signaling write above succeeds.
   if (session.role === 'caller') {
-    finishCallAsCaller(session, 'ended');
+    // Hung up before anyone answered → log it as a missed call (and notify
+    // the other person) instead of a "Call · 00:00".
+    finishCallAsCaller(session, session.status === 'ringing' ? 'missed' : 'ended');
   } else {
     cleanupCallSession();
   }
 }
+
+// Closing the tab/app mid-call: tell the other side right away instead of
+// leaving them hanging until their connection times out. Best-effort —
+// browsers can cut network requests short on page close, which is why the
+// connection watchdog on the other device is still the safety net.
+window.addEventListener('pagehide', () => {
+  const s = activeCall;
+  if (!s) return;
+  try {
+    if (s.role === 'caller') {
+      const ringing = s.status === 'ringing';
+      s.callDocRef.update({
+        status: ringing ? 'cancelled' : 'ended',
+        endedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        endedBy: currentUser.uid
+      }).catch(() => {});
+      finishCallAsCaller(s, ringing ? 'missed' : 'ended');
+    } else {
+      // Callee still ringing: just stop locally (caller's ring timeout
+      // records it as missed). Active call: signal the hang-up.
+      if (s.status !== 'ringing') {
+        s.callDocRef.update({
+          status: 'ended',
+          endedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          endedBy: currentUser.uid
+        }).catch(() => {});
+      }
+      cleanupCallSession();
+    }
+  } catch (e) {}
+});
 
 // Some mobile browsers (iOS Safari in particular) block a play() call that
 // happens asynchronously — e.g. triggered from a Firestore snapshot
@@ -17490,6 +17944,7 @@ function attachRemoteStream(session, stream) {
   if (session.type === 'video' && stream.getVideoTracks().length) {
     remoteVideoEl.srcObject = stream;
     remoteVideoEl.muted = false;
+    if (session._sinkId && remoteVideoEl.setSinkId) remoteVideoEl.setSinkId(session._sinkId).catch(() => {});
     const playPromise = remoteVideoEl.play();
     if (playPromise && playPromise.catch) playPromise.catch(() => retryMediaPlayOnNextTap(remoteVideoEl));
     overlay.classList.add('has-remote-video');
@@ -17505,6 +17960,7 @@ function attachRemoteStream(session, stream) {
       document.body.appendChild(audioEl);
     }
     audioEl.srcObject = stream;
+    if (session._sinkId && audioEl.setSinkId) audioEl.setSinkId(session._sinkId).catch(() => {});
     audioEl.muted = false;
     audioEl.volume = 1;
     const playPromise = audioEl.play();
@@ -17513,6 +17969,7 @@ function attachRemoteStream(session, stream) {
 }
 
 function showCallOverlayOutgoing(session) {
+  pauseMediaForCall();
   const overlay = callOverlayEl();
   overlay.className = 'open ringing';
   renderCallPeer(session.otherName, session.otherAvatar, session.otherPic);
@@ -17522,7 +17979,7 @@ function showCallOverlayOutgoing(session) {
   $('call-video-toggle-wrap').style.display = 'none';
   $('call-mute-btn').onclick = () => toggleCallMute();
   $('call-end-btn').onclick = () => endCall();
-  if (session.type === 'video' && session.localStream) {
+  if (session.type === 'video' && sessionHasCamera(session)) {
     $('call-local-video').srcObject = session.localStream;
     overlay.classList.add('local-video-on');
   }
@@ -17537,7 +17994,7 @@ function showCallOverlayActive(session) {
   $('call-mute-btn').onclick = () => toggleCallMute();
   $('call-end-btn').onclick = () => endCall();
 
-  if (session.type === 'video') {
+  if (session.type === 'video' && sessionHasCamera(session)) {
     $('call-video-toggle-wrap').style.display = 'flex';
     $('call-video-btn').onclick = () => toggleCallVideo();
     if (session.localStream) {
@@ -17563,6 +18020,8 @@ function showCallOverlayActive(session) {
   };
   tickCallTimer();
   session.timerInterval = setInterval(tickCallTimer, 1000);
+  applyPeerCamera(session);
+  setupCallExtraControls(session);
 }
 
 function toggleCallMute() {
@@ -17577,10 +18036,25 @@ function toggleCallMute() {
   lucide.createIcons();
 }
 
+// Peer camera on/off: the other side tells us through the call doc, because
+// a disabled track just looks like a frozen/black frame on our end.
+function setPeerCamera(session, on) {
+  session.peerVideoOn = on;
+  applyPeerCamera(session);
+}
+function applyPeerCamera(session) {
+  const overlay = callOverlayEl();
+  if (!overlay || activeCall !== session) return;
+  overlay.classList.toggle('peer-cam-off', session.type === 'video' && session.peerVideoOn === false);
+}
+
 function toggleCallVideo() {
   const session = activeCall;
   if (!session || !session.localStream) return;
   session.videoOn = !session.videoOn;
+  try {
+    session.callDocRef.update({ [session.role === 'caller' ? 'callerVideoOn' : 'calleeVideoOn']: session.videoOn }).catch(() => {});
+  } catch (e) {}
   session.localStream.getVideoTracks().forEach(t => t.enabled = session.videoOn);
   const overlay = callOverlayEl();
   overlay.classList.toggle('local-video-on', session.videoOn);
@@ -17589,6 +18063,98 @@ function toggleCallVideo() {
   btn.innerHTML = session.videoOn ? '<i data-lucide="video"></i>' : '<i data-lucide="video-off"></i>';
   $('call-video-label').textContent = session.videoOn ? 'Camera' : 'Camera off';
   lucide.createIcons();
+}
+
+// ── Switch front/back camera mid-call ──
+async function flipCallCamera() {
+  const s = activeCall;
+  if (!s || s._flipping || !sessionHasCamera(s)) return;
+  s._flipping = true;
+  const oldTrack = s.localStream.getVideoTracks()[0];
+  const prev = s.facing || 'user';
+  const next = prev === 'user' ? 'environment' : 'user';
+  const tryOpen = async facing => {
+    const ns = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 480 } }, audio: false });
+    return ns.getVideoTracks()[0];
+  };
+  try {
+    oldTrack.stop(); // some phones can't open two cameras at once
+    let newTrack, used = next;
+    try { newTrack = await tryOpen(next); }
+    catch (e) { newTrack = await tryOpen(prev); used = prev; toast('Could not switch camera', 'error'); }
+    newTrack.enabled = s.videoOn !== false;
+    s.localStream.removeTrack(oldTrack);
+    s.localStream.addTrack(newTrack);
+    const sender = s.pc && s.pc.getSenders().find(x => x.track && x.track.kind === 'video');
+    if (sender) await sender.replaceTrack(newTrack);
+    s.facing = used;
+    const lv = $('call-local-video');
+    if (lv) { lv.srcObject = null; lv.srcObject = s.localStream; lv.play && lv.play().catch(() => {}); }
+  } catch (e) {
+    console.error('[calls] flip camera failed', e);
+    toast('Could not switch camera', 'error');
+  } finally {
+    s._flipping = false;
+  }
+}
+
+// ── Choose audio output (only where the browser lets web pages do it) ──
+function callRemoteMediaEls() {
+  return [$('call-remote-video'), document.getElementById('call-remote-audio')].filter(Boolean);
+}
+async function cycleCallAudioOutput() {
+  const s = activeCall;
+  if (!s) return;
+  try {
+    const outs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audiooutput');
+    if (outs.length < 2) return;
+    const idx = ((s._sinkIdx == null ? 0 : s._sinkIdx) + 1) % outs.length;
+    const dev = outs[idx];
+    await Promise.all(callRemoteMediaEls().map(el => el.setSinkId ? el.setSinkId(dev.deviceId) : null));
+    s._sinkIdx = idx;
+    s._sinkId = dev.deviceId;
+    const lbl = $('call-speaker-label');
+    if (lbl) lbl.textContent = (dev.label || ('Output ' + (idx + 1))).slice(0, 14);
+  } catch (e) { toast('Could not change audio output', 'error'); }
+}
+
+// Show Flip / Speaker only when this phone+browser can actually do them.
+async function setupCallExtraControls(session) {
+  const flipWrap = $('call-flip-wrap'), spkWrap = $('call-speaker-wrap');
+  if (flipWrap) flipWrap.style.display = 'none';
+  if (spkWrap) spkWrap.style.display = 'none';
+  try {
+    const devs = await navigator.mediaDevices.enumerateDevices();
+    if (activeCall !== session) return;
+    if (flipWrap && session.type === 'video' && sessionHasCamera(session) && devs.filter(d => d.kind === 'videoinput').length > 1) {
+      flipWrap.style.display = 'flex';
+      $('call-flip-btn').onclick = () => flipCallCamera();
+    }
+    if (spkWrap && 'setSinkId' in HTMLMediaElement.prototype && devs.filter(d => d.kind === 'audiooutput').length > 1) {
+      spkWrap.style.display = 'flex';
+      $('call-speaker-btn').onclick = () => cycleCallAudioOutput();
+    }
+    lucide.createIcons();
+  } catch (e) {}
+}
+
+// Pause Reels/other videos while a call is on screen (otherwise their sound
+// plays into the call), and resume the open reel afterwards.
+let _reelsPausedByCall = false;
+function pauseMediaForCall() {
+  const reelsOpen = !!document.querySelector('#reels-overlay.open');
+  document.querySelectorAll('video').forEach(v => { if (!v.closest('#call-overlay')) { try { v.pause(); } catch (e) {} } });
+  if (reelsOpen) _reelsPausedByCall = true;
+}
+function resumeMediaAfterCall() {
+  if (!_reelsPausedByCall) return;
+  _reelsPausedByCall = false;
+  try {
+    if (document.querySelector('#reels-overlay.open') && _activeReelSlide) {
+      const v = _activeReelSlide.querySelector('video');
+      if (v) playReelVideo(v);
+    }
+  } catch (e) {}
 }
 
 function cleanupCallSession() {
@@ -17604,6 +18170,7 @@ function cleanupCallSession() {
   // teardown of the media/listeners happens after, best-effort.
   activeCall = null;
   hideCallOverlay();
+  resumeMediaAfterCall();
   clearInterval(session && session._watchdogInterval);
   if (!session) return;
   try { stopRingtone(session); } catch (e) {}
@@ -17644,6 +18211,10 @@ function hideCallOverlay() {
   const overlay = callOverlayEl();
   if (!overlay) return;
   overlay.className = '';
+  const flipWrap = $('call-flip-wrap'), spkWrap = $('call-speaker-wrap');
+  if (flipWrap) flipWrap.style.display = 'none';
+  if (spkWrap) spkWrap.style.display = 'none';
+  const spkLbl = $('call-speaker-label'); if (spkLbl) spkLbl.textContent = 'Speaker';
   const remoteVideoEl = $('call-remote-video');
   const localVideoEl = $('call-local-video');
   if (remoteVideoEl) remoteVideoEl.srcObject = null;
@@ -17687,7 +18258,58 @@ function formatCallDuration(secs) {
   return `${m}:${s}`;
 }
 
-async function sendChatMessage(chatId, text, mediaUrl, isVideo, isAudio, audioDuration, sharedPost, blockCheckUid) {
+/* EMAIL_NOTIFY_START — email a person when they get a message / reel while they're away (via Formspree) */
+const EMAIL_NOTIFY = {
+  endpoint: 'https://formspree.io/f/mdkdvngb',
+  onlyWhenOffline: true,        // true = don't email people who are online in the app right now (they already see it)
+  minGapMs: 30 * 60 * 1000,     // at most one email per sender → person every 30 minutes (stops inbox flooding)
+  previewChars: 80              // how much of a text message is quoted in the email
+};
+
+function emailNotifyDescribe(msg) {
+  if (msg.listenInvite) return { kind: 'music invite', line: 'invited you to listen to “' + (msg.listenInvite.title || 'a song') + '” together' };
+  if (msg.sharedPost) return msg.sharedPost.isVideo ? { kind: 'reel', line: 'sent you a reel' } : { kind: 'post', line: 'sent you a post' };
+  if (msg.isAudio) return { kind: 'voice note', line: 'sent you a voice note' };
+  if (msg.mediaUrl) return { kind: msg.isVideo ? 'video' : 'photo', line: msg.isVideo ? 'sent you a video' : 'sent you a photo' };
+  return { kind: 'message', line: 'sent you a message' };
+}
+
+async function emailNotifyRecipient(toUid, msg) {
+  try {
+    if (!toUid || toUid === currentUser.uid) return 'skip:self';
+    if (typeof isBlocked === 'function' && isBlocked(toUid)) return 'skip:blocked';
+    // 1) throttle per recipient on this device
+    const d = emailNotifyDescribe(msg), gapKey = 'cv_email_last_' + toUid + (d.kind === 'message' ? '_m' : '_s'), last = +localStorage.getItem(gapKey) || 0;
+    if (Date.now() - last < EMAIL_NOTIFY.minGapMs) return 'skip:throttled';
+    // 2) they're using the app right now → no email needed
+    if (EMAIL_NOTIFY.onlyWhenOffline) {
+      const on = await rtdb.ref('presence/' + toUid + '/online').once('value');
+      if (on.val() === true) return 'skip:online';
+    }
+    // 3) their registered email + preferences
+    const snap = await db.collection('users').doc(toUid).get();
+    if (!snap.exists) return 'skip:nouser';
+    const u = snap.data() || {}, st = u.settings || {};
+    if (!u.email || !/^\S+@\S+\.\S+$/.test(u.email)) return 'skip:noemail';
+    if (st.emailNotifs === false || st.messageNotifs === false) return 'skip:optout';
+    // 4) build + send
+    const me = (currentUserData && currentUserData.name) || 'Someone';
+    let body = me + ' ' + d.line + ' on CampusVibes.';
+    if (d.kind === 'message' && msg.text) body += '\n\n“' + msg.text.slice(0, EMAIL_NOTIFY.previewChars) + (msg.text.length > EMAIL_NOTIFY.previewChars ? '…' : '') + '”';
+    body += '\n\nOpen CampusVibes to ' + (d.kind === 'reel' || d.kind === 'video' ? 'watch it' : d.kind === 'message' ? 'reply' : 'see it') + ': ' + location.origin + location.pathname;
+    localStorage.setItem(gapKey, String(Date.now()));                 // set first so a slow request can't double-send
+    const res = await fetch(EMAIL_NOTIFY.endpoint, {
+      method: 'POST', keepalive: true,
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ email: u.email, name: u.name || '', from_name: me, type: d.kind, message: body, _subject: me + ' ' + d.line + ' on CampusVibes' })
+    });
+    if (!res.ok) { localStorage.removeItem(gapKey); console.warn('EMAIL_NOTIFY failed', res.status); return 'fail:' + res.status; }
+    return 'sent';
+  } catch (e) { console.warn('EMAIL_NOTIFY error', e && e.message); return 'error'; }
+}
+/* EMAIL_NOTIFY_END */
+
+async function sendChatMessage(chatId, text, mediaUrl, isVideo, isAudio, audioDuration, sharedPost, blockCheckUid, extra) {
   // When called from an open chat screen, currentChatUid is the person we're
   // talking to. When sharing a post from the feed (no chat screen open), the
   // caller passes the target uid explicitly via blockCheckUid instead.
@@ -17713,6 +18335,7 @@ async function sendChatMessage(chatId, text, mediaUrl, isVideo, isAudio, audioDu
     ts:       Date.now(),
     read:     false
   };
+  if (extra) Object.assign(msg, extra);
   const msgRef = await rtdb.ref(`chats/${chatId}/messages`).push(msg);
   // @mentions in chat — notify any mentioned friend
   notifyMentions(text, { chatId, contextLabel: 'in a chat' }).catch(() => {});
@@ -17767,6 +18390,7 @@ async function sendChatMessage(chatId, text, mediaUrl, isVideo, isAudio, audioDu
         ts:       firebase.firestore.FieldValue.serverTimestamp()
       }).catch(() => {});
     });
+    if (!chatData.isGroup) others.forEach(uid => emailNotifyRecipient(uid, msg));   // fire-and-forget; never blocks sending
   } catch(e) {}
 }
 
@@ -18237,6 +18861,16 @@ $('feed-reels-btn')?.addEventListener('click', openReelsView);
 
 let _reelsAllPosts = [];        // the unfiltered "All Reels" list, cached for instant back-navigation
 let _reelsFilterUid = null;     // set when viewing one creator's reels only
+let _reelsHistoryPushed = false; // true while Reels owns a browser-history entry (for the Back button)
+
+// Keeps the cached "All Reels" list in step with likes/comments made in the
+// UI, so rebuilding slides from cache (e.g. after backing out of a creator
+// filter) doesn't bring back old like state or counts.
+function patchReelData(id, d, fn) {
+  fn(d);
+  const cached = _reelsAllPosts.find(x => x.id === id);
+  if (cached && cached.data !== d) fn(cached.data);
+}
 
 async function openReelsView() {
   const overlay = $('reels-overlay');
@@ -18244,6 +18878,9 @@ async function openReelsView() {
   const empty = $('reels-empty');
   const loading = $('reels-loading');
   if (!overlay || !track) return;
+  if (!overlay.classList.contains('open') && !_reelsHistoryPushed) {
+    try { history.pushState({ reels: 1 }, ''); _reelsHistoryPushed = true; } catch (e) {}
+  }
   overlay.classList.add('open');
   document.body.style.overflow = 'hidden';
 
@@ -18332,10 +18969,16 @@ function resetReelsFilter() {
 }
 $('reels-back-btn')?.addEventListener('click', resetReelsFilter);
 
-function closeReelsView() {
+function closeReelsView(fromPop) {
   const overlay = $('reels-overlay');
   if (!overlay) return;
+  unlockReelsScroll();
   overlay.classList.remove('open');
+  // Drop the history entry Reels added, unless the Back button already did.
+  if (_reelsHistoryPushed) {
+    _reelsHistoryPushed = false;
+    if (fromPop !== true) { try { history.back(); } catch (e) {} }
+  }
   document.body.style.overflow = '';
   document.querySelectorAll('.reel-slide video').forEach(v => v.pause());
   // Reopening Reels later should land back on "All Reels", not wherever a
@@ -18343,7 +18986,43 @@ function closeReelsView() {
   if (_reelsFilterUid !== null) resetReelsFilter();
 }
 
-$('reels-close-btn')?.addEventListener('click', closeReelsView);
+$('reels-close-btn')?.addEventListener('click', () => closeReelsView());
+
+// Phone/browser Back: close an open sheet first, otherwise close Reels
+// (instead of leaving the whole page).
+window.addEventListener('popstate', () => {
+  const overlay = $('reels-overlay');
+  if (!overlay || !overlay.classList.contains('open')) return;
+  const sheet = document.querySelector('.reel-comments-sheet-overlay') || document.querySelector('.cv-actionsheet-overlay');
+  if (sheet) {
+    sheet.remove();
+    unlockReelsScroll();
+    try { history.pushState({ reels: 1 }, ''); } catch (e) {}
+    return;
+  }
+  _reelsHistoryPushed = false;
+  closeReelsView(true);
+});
+
+// Wipes everything Reels remembers — used on logout so the next person
+// doesn't hear leftover audio or see the previous account's reels/likes.
+function resetReelsState() {
+  unlockReelsScroll();
+  document.querySelectorAll('.reel-slide video').forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); });
+  if (_reelsIO) { _reelsIO.disconnect(); _reelsIO = null; }
+  _activeReelSlide = null;
+  const track = $('reels-track'); if (track) track.innerHTML = '';
+  _reelsAllPosts = [];
+  _reelsLoaded = false;
+  _reelsFilterUid = null;
+  _reelsMutedInitialized = false;
+  _reelsHistoryPushed = false;
+  const back = $('reels-back-btn'); if (back) back.style.display = 'none';
+  const title = $('reels-title-text'); if (title) title.textContent = '🎬 Reels';
+  const empty = $('reels-empty'); if (empty) empty.style.display = 'none';
+  const ov = $('reels-overlay'); if (ov) ov.classList.remove('open');
+  document.body.style.overflow = '';
+}
 
 function buildReelSlide(id, d) {
   const slide = document.createElement('div');
@@ -18478,6 +19157,12 @@ function buildReelSlide(id, d) {
       likeBtn.classList.add('liked');
       if (lSpan) lSpan.textContent = curCount + 1;
     }
+    const setLike = on => data => {
+      const arr = (data.likes || []).filter(u => u !== currentUser.uid);
+      if (on) arr.push(currentUser.uid);
+      data.likes = arr;
+    };
+    patchReelData(id, d, setLike(!wasLiked));
     try {
       await ref.update({
         likes: wasLiked
@@ -18487,28 +19172,24 @@ function buildReelSlide(id, d) {
       if (!wasLiked && d.uid && d.uid !== currentUser.uid) {
         sendNotification(d.uid, 'like', 'liked your reel 🔥', null, id);
       }
-    } catch (e) { toast('Like failed', 'error'); }
+    } catch (e) {
+      // Roll back the optimistic UI + cache so they match the server
+      patchReelData(id, d, setLike(wasLiked));
+      likeBtn.classList.toggle('liked', wasLiked);
+      if (lSpan) lSpan.textContent = curCount;
+      toast('Like failed', 'error');
+    }
   }
   likeBtn.addEventListener('click', e => { e.stopPropagation(); doLike(); });
 
   slide.querySelector('.comment-btn').addEventListener('click', e => {
     e.stopPropagation();
-    video.pause();
-    openReelCommentsSheet(id, d, () => {
-      // Resume playback only if this slide is still the one in view —
-      // avoids resuming a video the person already swiped past.
-      const rect = slide.getBoundingClientRect();
-      const trackRect = $('reels-track').getBoundingClientRect();
-      const visibleTop = Math.max(rect.top, trackRect.top);
-      const visibleBottom = Math.min(rect.bottom, trackRect.bottom);
-      const visibleHeight = Math.max(0, visibleBottom - visibleTop);
-      if (rect.height > 0 && visibleHeight / rect.height >= 0.6) playReelVideo(video);
-    });
+    // Video keeps playing while the comments sheet is open.
+    openReelCommentsSheet(id, d);
   });
   slide.querySelector('.share-btn').addEventListener('click', e => {
     e.stopPropagation();
-    video.pause();
-    closeReelsView();
+    // Don't close Reels — the share sheet opens on top and the video keeps playing.
     openShareToChatSheet(id, d);
   });
 
@@ -18561,10 +19242,39 @@ function playReelVideo(video) {
 }
 
 let _activeReelSlide = null;
+
+// While the comments sheet is open, freeze the Reels list on the current
+// video. Opening the keyboard resizes the screen, which made the list
+// re-snap to the next slide and autoplay it. We lock scrolling, ignore
+// visibility changes, and keep the current slide pinned in place.
+let _reelsLockedSlide = null;
+function _realignLockedReel() {
+  const track = $('reels-track');
+  if (!_reelsLockedSlide || !track || !_reelsLockedSlide.isConnected) return;
+  const delta = _reelsLockedSlide.getBoundingClientRect().top - track.getBoundingClientRect().top;
+  if (Math.abs(delta) > 1) track.scrollTop += delta;
+}
+function lockReelsScroll() {
+  const track = $('reels-track');
+  if (!track || _reelsLockedSlide) return;
+  _reelsLockedSlide = _activeReelSlide;
+  track.style.overflowY = 'hidden';
+}
+function unlockReelsScroll() {
+  const track = $('reels-track');
+  if (!_reelsLockedSlide) return;
+  _realignLockedReel();
+  _reelsLockedSlide = null;
+  if (track) track.style.overflowY = '';
+}
+window.addEventListener('resize', _realignLockedReel);
+if (window.visualViewport) window.visualViewport.addEventListener('resize', _realignLockedReel);
+
 function setupReelsAutoplay() {
   if (_reelsIO) _reelsIO.disconnect();
   _activeReelSlide = null;
   _reelsIO = new IntersectionObserver(entries => {
+    if (_reelsLockedSlide) return; // comments sheet open — don't switch videos
     entries.forEach(entry => {
       const slide = entry.target;
       const video = slide.querySelector('video');
@@ -18615,6 +19325,7 @@ function preloadAdjacentReels(activeSlide) {
 // would collide and updates could land on the wrong (hidden) copy.
 async function openReelCommentsSheet(postId, d, onClose) {
   document.querySelector('.reel-comments-sheet-overlay')?.remove();
+  lockReelsScroll();
   const overlay = document.createElement('div');
   overlay.className = 'reel-comments-sheet-overlay';
   overlay.innerHTML = `
@@ -18637,6 +19348,7 @@ async function openReelCommentsSheet(postId, d, onClose) {
   const close = () => {
     overlay.classList.remove('show');
     setTimeout(() => overlay.remove(), 200);
+    unlockReelsScroll();
     onClose && onClose();
   };
   overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
@@ -18707,6 +19419,7 @@ async function openReelCommentsSheet(postId, d, onClose) {
       document.querySelectorAll(`.reel-slide[data-id="${postId}"] .comm-count`).forEach(s => {
         s.textContent = (parseInt(s.textContent) || 0) + 1;
       });
+      patchReelData(postId, d, data => { data.comments = (data.comments || 0) + 1; });
       refresh();
       if (d.uid && d.uid !== currentUser.uid) sendNotification(d.uid, 'comment', `commented: "${txt.slice(0, 40)}" 💬`, null, postId);
       notifyMentions(txt, { postId, contextLabel: 'in a comment' }).catch(() => {});
@@ -18888,6 +19601,7 @@ function buildMsgBubble(m) {
         ${sp.text ? `<div class="shared-post-card-text">${escHtml(sp.text.slice(0, 140))}</div>` : ''}
       </div>`;
   }
+  const ltCard = m.listenInvite ? ltInviteCardHtml(m.listenInvite) : '';
   const tickHtml = mine
     ? `<span class="msg-tick ${m.read ? 'read' : ''}">${m.read ? '✓✓' : '✓'}</span>`
     : '';
@@ -18895,7 +19609,7 @@ function buildMsgBubble(m) {
   wrap.innerHTML = `
     ${!mine ? `<div class="msg-avatar">${renderAvatarHtml(m.avatar, m.profilePic, 32)}</div>` : ''}
     <div class="msg-inner">
-      <div class="msg-bubble">${sharedPostCard}${content}${media}</div>
+      <div class="msg-bubble">${sharedPostCard}${ltCard}${m.listenInvite ? '' : content}${media}</div>
       <div class="msg-time">${new Date(m.ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}${tickHtml}</div>
     </div>
     <div class="msg-actions" style="display:none;gap:4px;align-items:center">
